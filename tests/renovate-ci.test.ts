@@ -82,7 +82,9 @@ describe('CI: валидатор — той версии Renovate, котору�
 		const r = runValidator(changed);
 		expect(r.status).not.toBe(0);
 		expect(r.stdout).toBe('');
-		expect(r.stderr).toContain("renovate-version: '<major>'");
+		expect(r.stderr).toContain(
+			"no line renovate-version: '<major>' in .github/workflows/renovate.yml of alxwlw/stack",
+		);
 	});
 });
 

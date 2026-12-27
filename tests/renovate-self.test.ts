@@ -36,7 +36,7 @@ const ownRenovate = JSON5.parse(readFileSync(join(ROOT, 'renovate.json5'), 'utf8
 		enabled?: boolean;
 		allowedVersions?: string;
 		automerge?: boolean;
-		minimumReleaseAgeBehaviour?: string;
+		minimumReleaseAge?: string;
 	}[];
 };
 
@@ -88,6 +88,12 @@ test('свой renovate.json5: движок и repo-rules — одна груп�
 	expect(rule?.matchPackageNames).toStrictEqual(['@alxwlw/stack-engine', '@alxwlw/repo-rules']);
 	expect(conditions(rule)).toStrictEqual(['matchPackageNames']);
 	expect(rule?.separateMajorMinor).toBe(false);
+	// Своя выдержка перекрывает 3 дня пресета automerge для devDependencies: все места поднимаются разом.
+	expect(rule?.minimumReleaseAge).toBe('1 day');
+	// Ни одно позднее правило не задаёт другую.
+	expect(rules.slice((found[0] ?? -1) + 1).some((r) => r.minimumReleaseAge !== undefined)).toBe(
+		false,
+	);
 });
 
 test('свой renovate.json5: proto видит канон-prototools, jsonata — catalogs.json', () => {
@@ -323,27 +329,4 @@ describe('renovate.json5: версия foundry в настройках кано�
 			(group?.matchFileNames ?? []).some((g) => g === SETTINGS || new Bun.Glob(g).match(SETTINGS)),
 		).toBe(false);
 	});
-});
-
-// Мажор Renovate — тег образа ghcr.io/renovatebot/renovate (вход renovate-version). ghcr.io не отдаёт время релиза,
-// и при minimumReleaseAge без timestamp-optional обновление навсегда остаётся pending: PR на новый мажор не открыт.
-test('renovate.json5: мажор Renovate не застревает без времени релиза', () => {
-	const image = 'ghcr.io/renovatebot/renovate';
-	// Образ — умолчание action: правило нужно, пока workflow Renovate продукта задаёт версию этому action.
-	const product = process.env.STACK_PRODUCT_DIR;
-	if (!product) throw new Error('STACK_PRODUCT_DIR is not set: see scripts/product.sh');
-	expect(readFileSync(join(product, '.github/workflows/renovate.yml'), 'utf8')).toMatch(
-		/uses: renovatebot\/github-action@\S+\n {8}with:\n(?: {10}.*\n)*? {10}renovate-version: /,
-	);
-	const rules = ownRenovate.packageRules ?? [];
-	const idx = rules.findLastIndex((r) => r.matchPackageNames?.includes(image));
-	const rule = rules[idx];
-	expect(rule?.minimumReleaseAgeBehaviour).toBe('timestamp-optional');
-	// Точный список и ни одного другого match*/exclude*: лишнее условие или '!' сузили бы правило.
-	expect(rule?.matchPackageNames).toStrictEqual([image]);
-	expect(Object.keys(rule ?? {}).filter((k) => /^(match|exclude)/.test(k))).toStrictEqual([
-		'matchPackageNames',
-	]);
-	// Ни одно позднее правило не возвращает обязательное время релиза.
-	expect(rules.slice(idx + 1).some((r) => r.minimumReleaseAgeBehaviour !== undefined)).toBe(false);
 });

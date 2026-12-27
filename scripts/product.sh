@@ -7,7 +7,11 @@ set -euo pipefail
 repo=https://github.com/alxwlw/stack
 ref="${STACK_PRODUCT_REF:-v1}"
 
-refs="$(git ls-remote "$repo" "refs/tags/$ref^{}" "refs/tags/$ref")"
+# Said apart from a missing tag: the remedy is another one.
+if ! refs="$(git ls-remote "$repo" "refs/tags/$ref^{}" "refs/tags/$ref")"; then
+  echo "product.sh: cannot read the tags of $repo" >&2
+  exit 1
+fi
 # The commit of an annotated tag is the line ^{}; a lightweight tag has only its own line. ls-remote sorts by name, so
 # the tag object of an annotated tag comes first.
 sha="$(awk '$2 ~ /\^\{\}$/ { peeled = $1; next } { plain = $1 } END { print (peeled != "" ? peeled : plain) }' <<<"$refs")"

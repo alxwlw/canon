@@ -143,8 +143,9 @@ test('репозиторий недоступен: код не 0, stdout пус�
 	const r = Bun.spawnSync(['mv', join(s.root, 'stack.git'), join(s.root, 'gone.git')]);
 	expect(r.exitCode).toBe(0);
 	const out = s.run();
-	expect(out.status).not.toBe(0);
-	expect(out.stdout).toBe('');
+	expect({ status: out.status, stdout: out.stdout }).toStrictEqual({ status: 1, stdout: '' });
+	expect(out.stderr).toContain('cannot read the tags of');
+	expect(out.stderr).not.toContain('no tag');
 });
 
 test('тег передвинут между ls-remote и clone: код не 0, каталога с чужим коммитом нет', () => {

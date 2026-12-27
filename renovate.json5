@@ -7,7 +7,7 @@
 	// fixtures/ — семя для тестов, версии в нём не двигаются.
 	ignorePaths: ['**/node_modules/**', 'fixtures/**'],
 	// pnpm 12 по умолчанию отвергает версии моложе суток (minimumReleaseAge 1440): без этой границы бот
-	// предлагает свежий релиз, и `pnpm install` в CI его PR падает (#54: oxfmt 0.79.0 через 3 ч после публикации).
+	// предлагает свежий релиз, и `pnpm install` в CI его PR падает (alxwlw/stack#54: oxfmt 0.79.0 через 3 ч после публикации).
 	minimumReleaseAge: '1 day',
 	// minimumReleaseAge ставит на ветку статус renovate/stability-days; под прежним PAT без права на commit statuses
 	// это давало 403, и Renovate бросал весь прогон («Repository has changed during renovation»).
@@ -124,6 +124,9 @@
 			matchPackageNames: ['@alxwlw/stack-engine', '@alxwlw/repo-rules'],
 			groupName: 'engine',
 			separateMajorMinor: false,
+			// Пресет automerge держит devDependencies 3 дня, прочие зависимости — 1: без общей выдержки ветка несла бы
+			// только часть мест движка.
+			minimumReleaseAge: '1 day',
 		},
 		// Связки — packages/stack/canon/bundles.json: groupName правила — 'bundle <имя записи>', matchPackageNames — её match; сверяет tests/renovate-self.test.ts.
 		{
@@ -154,11 +157,6 @@
 			description: 'Подъём foundry красит тесты контрактов у потребителей: его смотрит человек, автослияния нет',
 			matchPackageNames: ['foundry-rs/foundry'],
 			automerge: false,
-		},
-		{
-			description: 'Мажор Renovate во входе renovate-version: ghcr.io не отдаёт время релиза, и при minimumReleaseAge обновление навсегда ждало бы его без PR',
-			matchPackageNames: ['ghcr.io/renovatebot/renovate'],
-			minimumReleaseAgeBehaviour: 'timestamp-optional',
 		},
 	],
 }

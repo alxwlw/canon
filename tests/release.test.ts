@@ -171,41 +171,91 @@ test('имена профилей владельца прочитаны из к�
 });
 
 type Job = {
-	uses?: string;
+	if?: string;
 	needs?: string;
+	uses?: string;
+	with?: Record<string, string>;
+	secrets?: Record<string, string>;
 	permissions?: Record<string, string>;
 	steps?: { name?: string; uses?: string; run?: string }[];
 };
-type Workflow = { permissions?: Record<string, string>; jobs: Record<string, Job> };
+type Workflow = {
+	name: string;
+	on: Record<string, unknown>;
+	permissions?: Record<string, string>;
+	concurrency?: unknown;
+	jobs: Record<string, Job>;
+};
 
 const workflow = (name: string): Workflow =>
 	parseYaml(readFileSync(join(ROOT, '.github/workflows', name), 'utf8')) as Workflow;
 
+test.each(['ci.yml', 'publish.yml', 'rollout.yml', 'renovate-self.yml'])(
+	'%s: права верхнего уровня — только contents: read',
+	(file) => {
+		expect(workflow(file).permissions).toStrictEqual({ contents: 'read' });
+	},
+);
+
 describe('выпуск через workflow продукта на v1', () => {
 	const publish = workflow('publish.yml');
+	const rollout = workflow('rollout.yml');
 
-	test('publish.yml зовёт canon-publish.yml@v1 после selftest и не перечисляет пакеты', () => {
-		expect(publish.jobs.publish?.uses).toBe('alxwlw/stack/.github/workflows/canon-publish.yml@v1');
-		expect(publish.jobs.publish?.needs).toBe('selftest');
+	test('publish.yml: только версионные теги, публикацию делает canon-publish.yml@v1 после selftest', () => {
+		// По имени publish его ждёт rollout.yml.
+		expect(publish.name).toBe('publish');
+		expect(publish.on).toStrictEqual({ push: { tags: ['v[0-9]*.[0-9]*.[0-9]*'] } });
+		expect(publish.concurrency).toStrictEqual({
+			group: '${{ github.workflow }}-${{ github.ref }}',
+			'cancel-in-progress': false,
+		});
+		expect(Object.keys(publish.jobs)).toStrictEqual(['selftest', 'publish']);
+		// selftest исполняет код node_modules: права на токен npm у него нет.
+		expect(publish.jobs.selftest?.permissions).toBeUndefined();
+		expect(publish.jobs.publish).toStrictEqual({
+			needs: 'selftest',
+			permissions: { contents: 'read', 'id-token': 'write' },
+			uses: 'alxwlw/stack/.github/workflows/canon-publish.yml@v1',
+		});
 		const text = readFileSync(join(ROOT, '.github/workflows/publish.yml'), 'utf8');
 		expect(text).not.toContain('for p in');
 		expect(text).not.toContain('npm view');
 	});
 
-	test('id-token: write — только у джоба publish', () => {
-		expect(publish.permissions).toStrictEqual({ contents: 'read' });
-		expect(
-			Object.entries(publish.jobs).map(([name, job]) => [name, job.permissions]),
-		).toStrictEqual([
-			['selftest', undefined],
-			['publish', { contents: 'read', 'id-token': 'write' }],
-		]);
-	});
-
-	test('rollout.yml зовёт canon-rollout.yml@v1', () => {
-		expect(workflow('rollout.yml').jobs.dispatch?.uses).toBe(
-			'alxwlw/stack/.github/workflows/canon-rollout.yml@v1',
-		);
+	test('rollout.yml: после publish по тегу и руками, версия из входа или из имени тега', () => {
+		expect(rollout.name).toBe('rollout');
+		expect(rollout.on).toStrictEqual({
+			workflow_run: { workflows: ['publish'], types: ['completed'] },
+			workflow_dispatch: {
+				inputs: {
+					version: {
+						description: expect.any(String),
+						type: 'string',
+						required: true,
+					},
+				},
+			},
+		});
+		const version = '${{ inputs.version || github.event.workflow_run.head_branch }}';
+		expect(rollout.concurrency).toStrictEqual({
+			group: `\${{ github.workflow }}-${version}`,
+			'cancel-in-progress': false,
+		});
+		expect(Object.keys(rollout.jobs)).toStrictEqual(['dispatch']);
+		// Прогон publish по pull_request форка называется так же: рассылает только publish по push.
+		expect(rollout.jobs.dispatch).toStrictEqual({
+			if: "github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')",
+			uses: 'alxwlw/stack/.github/workflows/canon-rollout.yml@v1',
+			with: {
+				version,
+				'wave-size': '${{ vars.ROLLOUT_WAVE_SIZE }}',
+				'wave-pause-minutes': '${{ vars.ROLLOUT_WAVE_PAUSE_MINUTES }}',
+			},
+			secrets: {
+				'app-id': '${{ secrets.STACK_BOT_APP_ID }}',
+				'app-private-key': '${{ secrets.STACK_BOT_PRIVATE_KEY }}',
+			},
+		});
 	});
 });
 
