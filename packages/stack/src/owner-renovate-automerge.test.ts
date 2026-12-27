@@ -7,9 +7,9 @@ import JSON5 from 'json5';
 import { OWNER_SOURCE } from './testkit-owner.ts';
 
 // Пресет автослива живёт в корне репо рядом с каноном и подключается как
-// github>alxwlw/stack//renovate/automerge.json5#v1 (строку берут тесты шаблона и своего конфига).
+// github>alxwlw/canon//renovate/automerge.json5#v1 (строку берут тесты шаблона и своего конфига).
 const ROOT = join(import.meta.dir, '..', '..', '..');
-const AUTOMERGE_PRESET = 'github>alxwlw/stack//renovate/automerge.json5#v1';
+const AUTOMERGE_PRESET = 'github>alxwlw/canon//renovate/automerge.json5#v1';
 
 type Rule = Record<string, unknown> & {
 	automerge?: boolean;

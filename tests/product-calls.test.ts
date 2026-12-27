@@ -129,8 +129,8 @@ describeProduct('вызовы в рамках контракта цели', () =
 		const sync = `${WORKFLOWS}sync.yml`;
 		const found = canonCalls.find((c) => c.from === 'canon:files/workflow-stack-sync.yml');
 		if (found === undefined) throw new Error('канон не зовёт sync.yml');
-		const call: Call = { ...found, with: [...new Set([...found.with, 'package'])] };
-		expect(callProblems(call, contractOf(sync))).toStrictEqual([]);
+		expect(found.with).toContain('package');
+		expect(callProblems(found, contractOf(sync))).toStrictEqual([]);
 		const wf = parseYaml(readProduct(sync)) as {
 			on: { workflow_call: { inputs: Record<string, unknown> } };
 		};
@@ -139,7 +139,7 @@ describeProduct('вызовы в рамках контракта цели', () =
 			[`${WORKFLOWS}check.yml`]: readProduct(`${WORKFLOWS}check.yml`),
 			[sync]: stringifyYaml(wf),
 		});
-		expect(callProblems(call, contractOf(sync, { STACK_PRODUCT_DIR: dir }))).toStrictEqual([
+		expect(callProblems(found, contractOf(sync, { STACK_PRODUCT_DIR: dir }))).toStrictEqual([
 			`with.package: у ${sync} нет такого input`,
 		]);
 	});
@@ -184,11 +184,30 @@ test('проводка канон-файлов: токен Renovate и базо�
 	expect(job('files/workflow-stack-sync.yml', 'sync')?.with?.base).toBe(
 		"${{ vars.STACK_SYNC_BASE || '' }}",
 	);
-	expect(Object.keys(job('files/workflow-stack-sync.yml', 'sync')?.with ?? {}).toSorted()).toEqual([
-		'base',
-		'registry',
-		'version',
-	]);
+});
+
+// Пакет, команду и конфиг канон называет явно: умолчания workflow продукта принадлежат продукту.
+test('канон-файлы передают в workflow продукта ровно эти входы', () => {
+	const withOf = (src: string, name: string) =>
+		(parseYaml(canonEntries.find((e) => e.src === src)?.content ?? '') as Workflow).jobs?.[name]
+			?.with;
+	const registry = "${{ vars.STACK_REGISTRY || '' }}";
+	const named = { package: '@alxwlw/stack', command: 'stack', config: '.stack.jsonc' };
+	expect(withOf('files/workflow-stack-check.yml', 'check')).toStrictEqual({ ...named, registry });
+	expect(withOf('files/workflow-stack-check-infra.yml', 'check')).toStrictEqual({
+		...named,
+		install: false,
+	});
+	expect(withOf('files/workflow-stack-sync.yml', 'sync')).toStrictEqual({
+		package: '@alxwlw/stack',
+		version: '${{ inputs.version }}',
+		base: "${{ vars.STACK_SYNC_BASE || '' }}",
+		registry,
+	});
+	expect(withOf('files/workflow-renovate-post-sync.yml', 'post-sync')).toStrictEqual({
+		command: 'stack',
+		registry,
+	});
 });
 
 // rollout шлёт workflow_dispatch каждому потребителю, какой бы у него ни был Profile: канон-файл с этим именем

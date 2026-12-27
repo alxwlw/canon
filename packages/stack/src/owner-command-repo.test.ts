@@ -114,11 +114,43 @@ test('with renovate без конфига Renovate: sync засевает renova
 	const synced = await runOwnerStack(['sync'], dir);
 	expect(synced.code).toBe(0);
 	expect(readFileSync(join(dir, 'renovate.json5'), 'utf8')).toContain(
-		'github>alxwlw/stack//renovate/canon.json5#v1',
+		'github>alxwlw/canon//renovate/canon.json5#v1',
 	);
 	const checked = await runOwnerStack(['check'], dir);
 	expect(checked.err).not.toContain('renovate');
 	expect(checked.code).toBe(0);
+});
+
+// Настоящие настройки канона: три прежних адреса пресетов. Комментарий с прежним адресом — текст потребителя.
+test('прежние адреса пресетов: check называет их, sync меняет строки, второй sync ничего не делает', async () => {
+	const address = (repo: string, f: string) => `github>alxwlw/${repo}//renovate/${f}.json5#v1`;
+	const config = (repo: string) =>
+		`// было: '${address('stack', 'canon')}'\n{\n\textends: [\n\t\t'config:recommended',\n${[
+			'canon',
+			'automerge',
+			'night',
+		]
+			.map((f) => `\t\t'${address(repo, f)}',\n`)
+			.join('')}\t],\n}\n`;
+	const dir = repoDir(BARE);
+	initRepo(dir);
+	syncDir(dir);
+	const file = join(dir, 'renovate.json5');
+	writeFileSync(file, config('stack'));
+
+	const found = await runOwnerStack(['check'], dir);
+	expect(found.code).toBe(1);
+	expect(found.err).toContain('renovate-preset');
+	for (const f of ['canon', 'automerge', 'night']) {
+		expect(found.err).toContain(`"${address('stack', f)}" → "${address('canon', f)}"`);
+	}
+	expect((await runOwnerStack(['sync'], dir)).code).toBe(0);
+	expect(readFileSync(file, 'utf8')).toBe(config('canon'));
+	const again = await runOwnerStack(['sync'], dir);
+	expect(again.code).toBe(0);
+	expect(again.out).toContain('already up to date');
+	expect(readFileSync(file, 'utf8')).toBe(config('canon'));
+	expect((await runOwnerStack(['check'], dir)).code).toBe(0);
 });
 
 test('init с опечаткой во второй --with — код 2, файл не создан', async () => {

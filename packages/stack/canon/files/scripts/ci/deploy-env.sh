@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Canon file — sync-managed: edits happen in alxwlw/stack, not here.
+# Canon file — sync-managed: edits happen in alxwlw/canon, not here.
 #
 # Moves an environment to SHA: first re-points the environment's floating image tags at the immutable tag of SHA, then
 # pushes refs/heads/env/<ENVIRONMENT> to SHA. Dokploy, or another listener of that branch, deploys on the push.
-# Contract: https://github.com/alxwlw/stack#environment-branch
+# Contract: https://github.com/alxwlw/canon#environment-branch
 #
 # Env: ENVIRONMENT (production|staging), SHA (full 40-character commit sha), IMAGES ("<repository>:<floating tag> …").
 # Optional: SOURCE_TAG (the immutable tag to promote, default SHA), REMOTE (default origin), PUSH_FLAGS (extra

@@ -27,7 +27,7 @@ describe('канон-файл', () => {
 		expect(wf.on).toStrictEqual({ push: { branches: ['renovate/**'] } });
 		expect(wf.jobs['post-sync']).toStrictEqual({
 			uses: 'alxwlw/stack/.github/workflows/renovate-post-sync.yml@v1',
-			with: { registry: "${{ vars.STACK_REGISTRY || '' }}" },
+			with: { command: 'stack', registry: "${{ vars.STACK_REGISTRY || '' }}" },
 			secrets: {
 				'app-id': '${{ secrets.RENOVATE_APP_ID }}',
 				'app-private-key': '${{ secrets.RENOVATE_APP_PRIVATE_KEY }}',

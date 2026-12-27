@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Canon file — sync-managed: edits happen in alxwlw/stack, not here.
+// Canon file — sync-managed: edits happen in alxwlw/canon, not here.
 //
 // Container healthcheck: `healthcheck.mjs <service-name>` asks Redis for the readiness key
 // sg:service:healthy:<service-name>. Exit 0 — the key exists; 1 — it does not, or Redis could not
@@ -18,7 +18,7 @@
 //
 // It imports ioredis and nothing else of the repository: the image copies this one file.
 //
-// Contract: https://github.com/alxwlw/stack#readiness-key
+// Contract: https://github.com/alxwlw/canon#readiness-key
 
 import Redis from 'ioredis';
 
