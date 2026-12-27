@@ -19,7 +19,7 @@ sync by a small CLI instead of copy-pasted by hand.
 
 A repo adopts the canon once, drifts away from it never (or gets caught doing so in CI).
 
-Terms used here and in the code (profile, group, drift, exception, rollout, …) are defined in [`GLOSSARY.md`](https://github.com/alxwlw/stack/blob/main/GLOSSARY.md).
+Terms used here and in the code (profile, group, drift, exception, rollout, …) are defined in [the glossary](https://github.com/alxwlw/stack/blob/main/GLOSSARY.md).
 
 ## Who it's for
 
@@ -890,7 +890,7 @@ The version of a tool comes from one of three places:
 - markdownlint-cli2: the exact dependency of `@alxwlw/stack-engine`. It runs as a library through a runner script of
   the engine, under the same bun as `stack`, started with `--no-install` and with an empty bun config, so the `preload`
   of a repository's bun config file does not run.
-- yamllint: the exact version `YAMLLINT_VERSION` in `packages/engine/src/guardrails-yamllint.ts` of alxwlw/stack, with its
+- yamllint: the exact version `YAMLLINT_VERSION` in `packages/engine/src/guardrails-yamllint.ts`, a file of alxwlw/stack, with its
   dependencies pinned beside it (`PYYAML_VERSION`, `PATHSPEC_VERSION`), run through the uv of the repo's
   `.prototools` pin (`uv tool run`); the Python interpreter is not pinned. The first run downloads the package
   from PyPI; with no network and an empty cache the tool is `guardrails-unavailable`.
@@ -989,8 +989,9 @@ uv tool run -q --from yamllint==<version> --with pyyaml==<version> --with pathsp
 
 For yamllint and markdownlint-cli2 use the version of the note `guardrails <tool> <version>` of the run you want
 to reproduce; the README holds no version. The two `--with` versions are not in the note: take `PYYAML_VERSION`
-and `PATHSPEC_VERSION` from `guardrails-yamllint.ts` of alxwlw/stack at the engine version of that run (the one its
-`@alxwlw/stack` pins): from `packages/engine/src/` after the engine split, from `packages/stack/src/` up to 1.19.0.
+and `PATHSPEC_VERSION` from `guardrails-yamllint.ts` at the `stack` version of that run: from `packages/engine/src/`
+after the engine split, from `packages/stack/src/` up to 1.19.0. The file is in alxwlw/stack. For a release made from
+alxwlw/canon, look there at the engine version that its `@alxwlw/stack` pins.
 markdownlint-cli2 is run with `npx markdownlint-cli2@<version>` in the repository, with `fix` off in its config. These
 commands read the working tree, not the copy of the tracked files: untracked and ignored files are read too.
 

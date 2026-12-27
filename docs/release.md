@@ -117,7 +117,7 @@ once would load their shared runners enough to fail tests with a time limit.
 This repository is public, so the log carries counters only:
 `installations: 2, consumers: 3, dispatched: 3, failed: 0`. A run with `failed > 0` or with `consumers: 0` ends red.
 
-On the consumer side `sync.yml` runs `bunx @alxwlw/stack@X.Y.Z sync-pr`, and `stack sync-pr` opens the PR (see
+On the consumer side the sync workflow of alxwlw/stack runs `bunx @alxwlw/stack@X.Y.Z sync-pr`, and `stack sync-pr` opens the PR (see
 [README.md](../README.md), «Rollout to consumers»). If a consumer's runner sees the registry later than the publisher
 did, the run fails before anything is changed, with `No version matching "X.Y.Z" found` or a 404 on a tarball. Re-run
 that consumer with the command at the end of «After a release».
