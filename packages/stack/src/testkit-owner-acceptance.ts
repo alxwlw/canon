@@ -156,7 +156,7 @@ export function runOwnerStack(
 	return runStack(args, dir, { ...opts, canon: OWNER_CANON });
 }
 
-// Приёмку с диффом PR делят тесты канона и сверка product-history: те, что гоняют шаг history из check.yml.
+// Приёмку с диффом PR делят тесты канона и сверка product-history: те, что гоняют шаг history из alxwlw/stack/.github/workflows/check.yml.
 export const LOCAL = { GITHUB_ACTIONS: '', GITHUB_EVENT_NAME: '', GITHUB_BASE_REF: '' };
 export const PR = {
 	GITHUB_ACTIONS: 'true',
