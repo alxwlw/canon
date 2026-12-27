@@ -4,16 +4,16 @@ import { basename, join, relative } from 'node:path';
 import { describe, expect, test } from 'bun:test';
 import JSON5 from 'json5';
 
-import { parsePins } from '../../engine/src/canon.ts';
-import { PROTO_GUARDRAIL_TOOLS } from '../../engine/src/guardrails-port.ts';
+import { parsePins } from '../packages/engine/src/canon.ts';
+import { PROTO_GUARDRAIL_TOOLS } from '../packages/engine/src/guardrails-port.ts';
 import {
 	PATHSPEC_VERSION,
 	PYYAML_VERSION,
 	YAMLLINT_VERSION,
-} from '../../engine/src/guardrails-yamllint.ts';
-import { canonBundles } from './testkit-owner.ts';
+} from '../packages/engine/src/guardrails-yamllint.ts';
+import { canonBundles } from '../packages/stack/src/testkit-owner.ts';
 
-const ROOT = join(import.meta.dir, '..', '..', '..');
+const ROOT = join(import.meta.dir, '..');
 const AUTOMERGE_PRESET = 'github>alxwlw/stack//renovate/automerge.json5#v1';
 
 // Renovate самого стека двигает пины канона. Пресет канона он подключать не должен: тот выключает
@@ -118,7 +118,7 @@ test('свой renovate.json5: канон и корень — одна груп�
 	]);
 });
 
-// Пины шаблона репозитория канона равны пинам этого репозитория (owner-template.test.ts), поэтому поднимаются с ними
+// Пины шаблона репозитория канона равны пинам этого репозитория (tests/template.test.ts), поэтому поднимаются с ними
 // одной веткой. Файлы с пинами находит обход: новый попадает под проверку сам.
 describe('renovate.json5: пины шаблона репозитория канона', () => {
 	const DIR = 'packages/engine/template';

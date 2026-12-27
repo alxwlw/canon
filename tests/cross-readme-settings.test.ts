@@ -4,9 +4,10 @@ import { join } from 'node:path';
 import { expect, test } from 'bun:test';
 import { parse as parseYaml } from 'yaml';
 
-import { ROOT } from '../../engine/src/testkit.ts';
-import { WORKFLOW_FILE } from '../../engine/src/toolchain-pins.ts';
-import { declaresWorkflowCall, OWNER_SOURCE } from './testkit-owner.ts';
+import { ROOT } from '../packages/engine/src/testkit.ts';
+import { WORKFLOW_FILE } from '../packages/engine/src/toolchain-pins.ts';
+import { OWNER_SOURCE } from '../packages/stack/src/testkit-owner.ts';
+import { declaresWorkflowCall } from './testkit-calls.ts';
 
 // Настройка потребителя — `vars.*` и `secrets.*` канонных workflow и reusable workflow стека: их зовут не
 // только канон-файлы, но и свой вызов потребителя. Таблица README перечисляет их руками, поэтому сверяется в

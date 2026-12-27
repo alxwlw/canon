@@ -1,12 +1,21 @@
 // Сверка вызова reusable workflow или action с договором цели: входы и секреты (callProblems) и права (excess). Одна на
-// свои workflow, канон владельца и репозиторий, который пишет `stack-engine create`.
+// свои workflow, канон владельца и репозиторий, который пишет `stack-engine create`. Здесь же — свои workflow репозитория
+// и вызовы в них.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { expect } from 'bun:test';
 import { parse as parseYaml } from 'yaml';
 
-import { ROOT } from '../../engine/src/testkit.ts';
-import { declaresWorkflowCall } from './testkit-owner.ts';
+import { ROOT } from '../packages/engine/src/testkit.ts';
+
+// Файл reusable, если ключ workflow_call есть в любой из форм `on`: пустой `workflow_call:` (null), `{}`,
+// строка `on: workflow_call`, список `on: [workflow_call]`. Проверка значения на null их теряет.
+export function declaresWorkflowCall(on: unknown): boolean {
+	if (typeof on === 'string') return on === 'workflow_call';
+	if (Array.isArray(on)) return on.includes('workflow_call');
+	return typeof on === 'object' && on !== null && Object.hasOwn(on, 'workflow_call');
+}
 
 export const WORKFLOWS = '.github/workflows/';
 export const ACTIONS = '.github/actions/';
@@ -36,10 +45,15 @@ type ActionManifest = { inputs?: Contract['inputs'] };
 
 export type Workflow = {
 	on?: string | string[] | { workflow_call?: Partial<Contract> | null } | null;
+	permissions?: Perms;
+	concurrency?: unknown;
 	jobs?: Record<
 		string,
 		{
 			uses?: string;
+			permissions?: Perms;
+			concurrency?: unknown;
+			'timeout-minutes'?: unknown;
 			with?: Record<string, unknown>;
 			env?: Record<string, unknown>;
 			secrets?: Record<string, unknown> | string;
@@ -49,7 +63,7 @@ export type Workflow = {
 };
 
 const USES = /^(?:alxwlw\/stack\/|\.\/)\.github\/workflows\/([\w.-]+\.yml)(?:@(.+))?$/;
-// `.canon-engine/` — чекаут движка в общих workflow канона (owner-canon-workflows.test.ts держит их шаги).
+// `.canon-engine/` — чекаут движка в общих workflow канона (canon-workflows.test.ts держит их шаги).
 export const ACTION_USES =
 	/^(?:alxwlw\/stack\/|\.\/(?:\.canon-engine\/)?)\.github\/actions\/([\w.-]+)(?:@(.+))?$/;
 
@@ -87,6 +101,18 @@ export function callsOf(from: string, text: string): Call[] {
 		return calls;
 	});
 }
+
+// Свои workflow репозитория: путь от корня → текст, по алфавиту.
+export function ownWorkflows(): Map<string, string> {
+	const paths = [...new Bun.Glob(`${WORKFLOWS}*.{yml,yaml}`).scanSync({ cwd: ROOT })].toSorted();
+	return new Map(paths.map((p) => [p, readFileSync(join(ROOT, p), 'utf8')]));
+}
+
+export const ownCalls = (): Call[] => [...ownWorkflows()].flatMap(([p, text]) => callsOf(p, text));
+
+// Разобранный свой workflow по имени файла; нет такого — пустой документ.
+export const ownWorkflow = (name: string): Workflow =>
+	parseYaml(ownWorkflows().get(`${WORKFLOWS}${name}`) ?? '') as Workflow;
 
 export function workflowCallOf(on: Workflow['on']): Partial<Contract> | null {
 	return on != null && typeof on === 'object' && !Array.isArray(on)
@@ -182,4 +208,46 @@ export function permissionRequests(callee: string): Perms[] {
 	return [wf.permissions, ...Object.values(wf.jobs).map((j) => j.permissions)].filter(
 		(p) => p !== undefined,
 	);
+}
+
+// Вызов своего setup с registry без registry-token-var читает токен из переменной умолчания action: job обязан её
+// нести. Вызовы передаёт тест: свои — в workflow-calls, свои и канон-файлов — в cross-workflow-calls.
+export function expectRegistryTokenEnv(calls: readonly Call[]): void {
+	const action = parseYaml(readFileSync(join(ROOT, `${ACTIONS}setup/action.yml`), 'utf8')) as {
+		runs?: { steps?: { env?: Record<string, unknown> }[] };
+	};
+	const defaults = (action.runs?.steps ?? []).flatMap((s) =>
+		s.env?.DEFAULT_TOKEN_VAR === undefined ? [] : [s.env.DEFAULT_TOKEN_VAR],
+	);
+	// Умолчание задано в action.yml ровно одним шагом; тест не держит свою копию имени.
+	expect(defaults).toHaveLength(1);
+	const DEFAULT = defaults[0] as string;
+	const rows = calls.filter(
+		(c) =>
+			c.target === `${ACTIONS}setup/action.yml` &&
+			c.with.includes('registry') &&
+			!c.with.includes('registry-token-var'),
+	);
+	const froms = rows.map((c) => c.from);
+	expect(froms).toContain(`${WORKFLOWS}check.yml`);
+	expect(froms).toContain(`${WORKFLOWS}sync.yml`);
+	expect(froms).toContain(`${WORKFLOWS}gates.yml`);
+	expect(froms).toContain(`${WORKFLOWS}renovate-post-sync.yml`);
+	for (const c of rows) {
+		expect({ from: c.from, has: Object.hasOwn(c.env, DEFAULT) }).toStrictEqual({
+			from: c.from,
+			has: true,
+		});
+	}
+	// Умолчание получает секрет, который объявляет сам workflow.
+	for (const c of rows.filter((r) =>
+		['check.yml', 'sync.yml', 'gates.yml', 'renovate-post-sync.yml'].some(
+			(f) => r.from === `${WORKFLOWS}${f}`,
+		),
+	)) {
+		expect({ from: c.from, value: c.env[DEFAULT] }).toStrictEqual({
+			from: c.from,
+			value: '${{ secrets.registry-token }}',
+		});
+	}
 }
