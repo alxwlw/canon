@@ -47,6 +47,14 @@ test('пресет: выключает пакеты канона и ссылки
 		matchPackageNames: ['@alxwlw/**', 'alxwlw/stack', 'alxwlw/canon'],
 		enabled: false,
 	});
+	// Описание объясняет каждое из трёх имён: его читают в логе и PR бота.
+	for (const reason of [
+		'@alxwlw/**',
+		'alxwlw/stack/...@v1',
+		'alxwlw/canon — ссылка на сам пресет',
+	]) {
+		expect(rules[0]?.description).toContain(reason);
+	}
 });
 
 test('пресет: выключает packageManager и engines', () => {

@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 
 import { expect, test } from 'bun:test';
 
@@ -55,6 +55,33 @@ test('ссылка на репозиторий движка не требует 
 	expect(missingDocs(`[a](docs/x.md) [b](${remote})`)).toStrictEqual(['docs/x.md']);
 	expect(missingDocs('https://github.com/acme/app/blob/main/docs/x.md')).toStrictEqual([
 		'docs/x.md',
+	]);
+});
+
+// Цели относительных markdown-ссылок файла, которых нет в репозитории. Адреса со схемой и якоря внутри файла — не они.
+function missingTargets(file: string, text: string): string[] {
+	return [...text.matchAll(/\]\((?![a-z][a-z+.-]*:|#)([^)\s#]+)(?:#[^)\s]*)?\)/g)]
+		.map((m) => m[1] as string)
+		.filter((target) => !existsSync(join(ROOT, dirname(file), target)));
+}
+
+test('каждая относительная ссылка markdown-файла ведёт в существующий файл', () => {
+	const broken: string[] = [];
+	for (const file of trackedFiles().filter((f) => f.endsWith('.md'))) {
+		for (const target of missingTargets(file, textOf(file) ?? '')) {
+			broken.push(`${file}: ${target}`);
+		}
+	}
+	expect(broken).toEqual([]);
+});
+
+test('относительная ссылка считается от каталога файла, адрес и якорь — не ссылки на файл', () => {
+	expect(
+		missingTargets('docs/release.md', '[a](../README.md#x) [b](#y) [c](https://example.com/z)'),
+	).toStrictEqual([]);
+	expect(missingTargets('docs/release.md', '[a](README.md) [b](NOPE.md#x)')).toStrictEqual([
+		'README.md',
+		'NOPE.md',
 	]);
 });
 

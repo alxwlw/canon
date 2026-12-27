@@ -13,7 +13,7 @@
 	osvVulnerabilityAlerts: true,
 	packageRules: [
 		{
-			description: 'Пакеты канона и ссылки на workflow/action стека (alxwlw/stack/...@v1) двигает stack sync',
+			description: 'Пакеты канона и ссылки на workflow/action стека (alxwlw/stack/...@v1) двигает stack sync: пакеты @alxwlw/** — записями каталогов, ссылки на стек — файлами канона; alxwlw/canon — ссылка на сам пресет, тег v1 двигает релиз канона',
 			matchPackageNames: ['@alxwlw/**', 'alxwlw/stack', 'alxwlw/canon'],
 			enabled: false,
 		},

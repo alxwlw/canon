@@ -13,7 +13,7 @@ const PUBLISHED = releasePackages(ROOT).filter((p) => p.published);
 interface Manifest {
 	description?: unknown;
 	keywords?: unknown;
-	repository?: { directory?: unknown };
+	repository?: unknown;
 }
 
 test('есть что проверять', () => {
@@ -42,7 +42,12 @@ describe.each(PUBLISHED.map((p) => [p.name, p.dir] as const))('%s', (name, dir) 
 		expect(new Set(keywords).size).toBe(keywords.length);
 	});
 
-	test('repository.directory ведёт в каталог пакета', () => {
-		expect(manifest.repository?.directory).toBe(`packages/${dir}`);
+	// npm сверяет адрес с репозиторием, из которого идёт публикация с --provenance, и иначе отказывает.
+	test('repository называет репозиторий канона и каталог пакета', () => {
+		expect(manifest.repository).toStrictEqual({
+			type: 'git',
+			url: 'git+https://github.com/alxwlw/canon.git',
+			directory: `packages/${dir}`,
+		});
 	});
 });
