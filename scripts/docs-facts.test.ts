@@ -72,8 +72,8 @@ test('абзац о выключенном пресетом называет в�
 	};
 	const names = preset.packageRules[0]?.matchPackageNames ?? [];
 	expect(names).toHaveLength(3);
-	const [paragraph] = paragraphs(section(README, '## Dependency updates')).filter((p) =>
-		p.startsWith('The preset turns Renovate off'),
-	);
-	for (const name of names) expect(paragraph).toContain(name.replace(/\*+$/, ''));
+	// Только перечень выключенного: ниже в том же абзаце alxwlw/canon названа ещё и по другому поводу.
+	const list =
+		/^The preset turns Renovate off [\s\S]*?(?=Without it the bot)/m.exec(README)?.[0] ?? '';
+	for (const name of names) expect(list).toContain(name.replace(/\*+$/, ''));
 });
