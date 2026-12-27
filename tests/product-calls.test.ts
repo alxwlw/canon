@@ -212,7 +212,7 @@ test('канон-файлы передают в workflow продукта ров
 
 // rollout шлёт workflow_dispatch каждому потребителю, какой бы у него ни был Profile: канон-файл с этим именем
 // есть в каждом Profile, и тело dispatch укладывается в его on.workflow_dispatch.inputs — иначе GitHub отвечает 422.
-describe('dispatch из packages/engine/src/rollout.ts в рамках workflow_dispatch канон-файла', () => {
+describe('dispatch из alxwlw/stack:packages/engine/src/rollout.ts в рамках workflow_dispatch канон-файла', () => {
 	test.each([...OWNER_SOURCE.settings.profiles])('%s', (profile) => {
 		const dest = `${WORKFLOWS}${syncWorkflow(OWNER_SOURCE.settings.command)}`;
 		const text = canonFile(dest, profile);
@@ -224,7 +224,7 @@ describe('dispatch из packages/engine/src/rollout.ts в рамках workflow_
 		if (wd == null) throw new Error(`${dest} (${profile}): нет on.workflow_dispatch`);
 		const contract: Contract = { inputs: wd.inputs ?? {}, secrets: {} };
 		const call: Call = {
-			from: 'packages/engine/src/rollout.ts',
+			from: 'alxwlw/stack:packages/engine/src/rollout.ts',
 			job: 'dispatch',
 			step: null,
 			target: dest,

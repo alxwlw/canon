@@ -34,7 +34,7 @@ beforeAll(() => {
 }, 30_000);
 
 // Список не должен молча опустеть: по файлу из каждого источника.
-test('сторож видит пакеты, вход канона, actions, все workflow и документы', () => {
+test('сторож видит пакеты канона, вход, схему, CHANGELOG и README', () => {
 	for (const want of [
 		'packages/oxlint-config/base.jsonc',
 		'packages/tsconfig/package.json',
@@ -48,6 +48,6 @@ test('сторож видит пакеты, вход канона, actions, вс
 	expect(files.filter((f, i) => files.indexOf(f) !== i)).toStrictEqual([]);
 });
 
-test('в пакетах, workflow, actions и документах нет кириллицы', () => {
+test('в пакетах канона нет кириллицы', () => {
 	expect(files.flatMap((file) => findings(file, read(file)))).toStrictEqual([]);
 });

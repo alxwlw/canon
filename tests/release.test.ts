@@ -242,7 +242,7 @@ describe('выпуск через workflow продукта на v1', () => {
 			'cancel-in-progress': false,
 		});
 		expect(Object.keys(rollout.jobs)).toStrictEqual(['dispatch']);
-		// Прогон publish по pull_request форка называется так же: рассылает только publish по push.
+		// Релиз — только publish по push тега.
 		expect(rollout.jobs.dispatch).toStrictEqual({
 			if: "github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')",
 			uses: 'alxwlw/stack/.github/workflows/canon-rollout.yml@v1',

@@ -5,7 +5,8 @@ import { canonFile } from '../packages/stack/src/testkit-owner.ts';
 import { describeProduct } from './testkit-product.ts';
 import { inputs, section } from './testkit-readme.ts';
 
-// Пример вызова из раздела «Gates» README сверяется с канон-файлом вызова и входами самого workflow.
+// Раздел «Gates» README сверяется с самим workflow: таблица входов — с его входами, пример вызова — с
+// канон-файлом вызова и теми же входами.
 
 type Caller = {
 	on?: { pull_request?: { types?: string[] }; push?: unknown };
@@ -15,6 +16,24 @@ type Caller = {
 };
 
 describeProduct('README против gates.yml продукта', () => {
+	test('README: таблица входов gates.yml — ровно входы workflow, по порядку, с их умолчаниями', () => {
+		const rows = section()
+			.split('\n')
+			.filter((line) => line.startsWith('|'))
+			.slice(2)
+			.map((row) =>
+				row
+					.split('|')
+					.slice(1, 3)
+					.map((cell) => cell.trim()),
+			);
+		const expected = Object.entries(inputs()).map(([name, spec]) => [
+			`\`${name}\``,
+			spec.default === '' ? 'empty' : `\`${String(spec.default)}\``,
+		]);
+		expect(rows).toStrictEqual(expected);
+	});
+
 	test('README: пример вызова gates.yml — рабочий', () => {
 		const blocks = [...section().matchAll(/^```yaml\n([\s\S]*?)^```$/gm)];
 		expect(blocks).toHaveLength(1);
