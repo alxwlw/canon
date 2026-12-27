@@ -77,3 +77,19 @@ test('абзац о выключенном пресетом называет в�
 		/^The preset turns Renovate off [\s\S]*?(?=Without it the bot)/m.exec(README)?.[0] ?? '';
 	for (const name of names) expect(list).toContain(name.replace(/\*+$/, ''));
 });
+
+// Без тега мажора sync-PR потребителя называл бы пресет, которого нет: рассылку выключают до push тега выпуска.
+test('порядок выпуска выключает рассылку раньше push тега, пока тега мажора нет', () => {
+	const publish = section(RELEASE, '## Tag and publish');
+	const guard = publish.indexOf('gh workflow disable rollout.yml');
+	const push = publish.indexOf('git push origin vX.Y.Z');
+	expect(push).toBeGreaterThan(-1);
+	expect(guard).toBeGreaterThan(-1);
+	expect(guard).toBeLessThan(push);
+});
+
+test('новый мажор: то же выключение рассылки и прежние адреса #v1 в moved', () => {
+	const major = section(RELEASE, '## A new major');
+	expect(major).toContain('gh workflow disable rollout.yml');
+	expect(major).toContain('`rules.renovate-preset.moved`');
+});

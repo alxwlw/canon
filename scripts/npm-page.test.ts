@@ -20,6 +20,12 @@ test('есть что проверять', () => {
 	expect(PUBLISHED.length).toBeGreaterThan(0);
 });
 
+test('страница @alxwlw/stack ведёт в руководство этого репозитория', () => {
+	expect(readFileSync(join(ROOT, 'packages', 'stack', 'README.md'), 'utf8')).toContain(
+		'[Full guide](https://github.com/alxwlw/canon#readme)',
+	);
+});
+
 describe.each(PUBLISHED.map((p) => [p.name, p.dir] as const))('%s', (name, dir) => {
 	const path = (file: string) => join(ROOT, 'packages', dir, file);
 	const manifest = JSON.parse(readFileSync(path('package.json'), 'utf8')) as Manifest;

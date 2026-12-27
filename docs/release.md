@@ -85,7 +85,9 @@ with the dist-tag `bootstrap` from their own account and sets up `npm trust gith
 
 ## Tag and publish
 
-1. On the merge commit, create an annotated tag and push it:
+1. If this repository has no tag of the major yet (`v1` for a `1.x` release), first run
+   `gh workflow disable rollout.yml`, so that the release does not roll out by itself (see
+   [The first v1](#the-first-v1)). Then, on the merge commit, create an annotated tag and push it:
 
    ```bash
    git tag -a vX.Y.Z -m vX.Y.Z <merge commit>
@@ -137,7 +139,8 @@ rollout of that release, if one is still going. A bare `X.Y.Z` is accepted too a
 Run `pnpm exec stack-engine rollout --list` from the repository root with `STACK_BOT_APP_ID` and
 `STACK_BOT_PRIVATE_KEY` in the environment. It prints the repositories the next rollout would reach, one per line, then
 the counters. It dispatches nothing and needs no `VERSION`. Run it before tagging a release whenever the set of
-consumers changed. It exits 1 on a failure to read an installation or when there is no consumer. It refuses to run in
+consumers changed. It exits 1 when it could not read
+an installation or the workflow of one of its repositories, and when there is no consumer. It refuses to run in
 Actions, because the log of this repository is public and this is the one mode that prints repository names.
 
 ### VERSION arrives with the tag prefix
@@ -193,6 +196,13 @@ with `git grep -n '#v1'`: the Renovate preset and the targets of the former addr
 `packages/stack/canon/settings.json` (`rules.renovate-preset`), the canon's Renovate seed, the comments of the presets
 in `renovate/`, the tests that pin the literal, the README and this file. Move the literal and the tag in the same
 release. `@v1` in the workflow files is the major of alxwlw/stack and follows its releases, not the canon's.
+
+Add the `#v1` addresses of the three presets to `rules.renovate-preset.moved` as former addresses with their `#v2`
+replacements: without them a consumer on `#v1` gets a finding that `sync` cannot fix. The pairs that are already there
+have to lead to `#v2` as well, because the engine refuses a map in which a new address is itself a former one.
+
+`v2` does not exist before the first release of the new major: run `gh workflow disable rollout.yml` before pushing its
+tag, and follow [The first v1](#the-first-v1) with `v2` in place of `v1`.
 
 ## After a release
 

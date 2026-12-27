@@ -19,8 +19,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   dispatch:
-    # Only a publish started by a tag push: a fork PR can rewrite publish.yml to run on pull_request under the same name,
-    # and its branch name would be rolled out as the version.
+    # Only a publish started by the push of a tag is a release.
     if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     uses: alxwlw/stack/.github/workflows/canon-rollout.yml@v1
     with:
