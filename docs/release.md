@@ -183,7 +183,7 @@ not run third-party code from `node_modules`; it also starts faster. That is why
 imports statically from its entry `packages/engine/src/author-bin.mjs` is `node:*` modules and engine files with the
 same property, among them `rollout.ts`, `registry.ts` (the registry wait) and `npmrc.ts` (the registry and the token
 of a package), the last two shared with the canon command. `schema` and `create` need the installed readers of the canon, so
-`schema-file.ts` and `create.ts` are imported only when these commands run. Tests in the repository of the engine keep that
+the engine imports their code only when these commands run. Tests in the repository of the engine keep that
 graph closed.
 
 ## Move the floating v1 tag
