@@ -28,7 +28,7 @@ describe('excess: уровни прав', () => {
 // Прав джоба у reusable workflow продукта нет, поэтому они проверяются на своей фикстуре.
 test('permissionRequests: права workflow и за ними права джобов; джоб без своих прав не входит', () => {
 	const dir = repoDir({
-		// check.yml — по нему testkit-product узнаёт каталог продукта.
+		// По этому файлу testkit-product узнаёт каталог продукта.
 		[`${WORKFLOWS}check.yml`]: 'on: { workflow_call: {} }\n',
 		[`${WORKFLOWS}jobs.yml`]: [
 			'permissions: { contents: read }',
