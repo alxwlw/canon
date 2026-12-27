@@ -6,8 +6,8 @@ import { runStep } from '@alxwlw/stack-engine/internal/testkit-step.ts';
 import { describe, expect, test } from 'bun:test';
 import { parse as parseYaml } from 'yaml';
 
-// Пресеты и канон-файл renovate.yml против workflow продукта: шаг CI проверяет пресеты канона версией Renovate из
-// renovate.yml продукта, канон у потребителя и этот репозиторий запускают Renovate по одному расписанию.
+// Пресеты и канон-файлы против workflow продукта: шаг CI проверяет пресеты канона той версией Renovate, что задана
+// в workflow Renovate продукта, канон у потребителя и этот репозиторий запускают Renovate по одному расписанию.
 const ROOT = join(import.meta.dir, '..');
 const RENOVATE = '.github/workflows/renovate.yml';
 

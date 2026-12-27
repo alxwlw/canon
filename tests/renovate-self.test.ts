@@ -329,7 +329,7 @@ describe('renovate.json5: версия foundry в настройках кано�
 // и при minimumReleaseAge без timestamp-optional обновление навсегда остаётся pending: PR на новый мажор не открыт.
 test('renovate.json5: мажор Renovate не застревает без времени релиза', () => {
 	const image = 'ghcr.io/renovatebot/renovate';
-	// Образ — умолчание action: правило нужно, пока renovate.yml продукта задаёт версию этому action.
+	// Образ — умолчание action: правило нужно, пока workflow Renovate продукта задаёт версию этому action.
 	const product = process.env.STACK_PRODUCT_DIR;
 	if (!product) throw new Error('STACK_PRODUCT_DIR is not set: see scripts/product.sh');
 	expect(readFileSync(join(product, '.github/workflows/renovate.yml'), 'utf8')).toMatch(

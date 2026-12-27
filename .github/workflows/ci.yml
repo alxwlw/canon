@@ -29,8 +29,8 @@ jobs:
       - run: pnpm exec tsc --build
       - run: pnpm exec stack-engine schema --check
       - run: proto run actionlint -- -color
-      # The version is the input renovate-version of the product's renovate.yml: the major that reads the configs at the
-      # consumers checks them. --no-global: the bot reads these files as repository configs; without the flag the
+      # The version is the input renovate-version of the product's Renovate workflow: the major that reads the configs at
+      # the consumers checks them. --no-global: the bot reads these files as repository configs; without the flag the
       # validator lets options that are global only pass.
       - name: Renovate configs are valid
         run: |

@@ -8,7 +8,7 @@ on:
         type: choice
         options: [info, debug]
         default: info
-# GITHUB_TOKEN is not needed (Renovate runs under the token of the GitHub App), but renovate.yml asks for contents: read,
+# GITHUB_TOKEN is not needed (Renovate runs under the token of the GitHub App), but the called workflow asks for contents: read,
 # and the caller's permissions are the ceiling of the called one: with less the workflow is invalid.
 permissions:
   contents: read
