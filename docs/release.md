@@ -43,7 +43,9 @@ pnpm changeset --minor @alxwlw/stack -m 'The canon gains the `foo` input.'
 ## Cut a release
 
 1. Branch from a fresh `main`.
-2. Run `pnpm run release:version`. It runs three steps:
+2. An engine update that Renovate merged brings no changeset, and `release:version` fails when there is none: add
+   the changeset in the release PR.
+3. Run `pnpm run release:version`. It runs three steps:
    - `changeset version` takes the version from the changesets, writes it into every `packages/*/package.json`,
      adds an entry to each `packages/*/CHANGELOG.md` and deletes the used changesets. Without a changeset it fails and
      changes nothing.
@@ -53,10 +55,10 @@ pnpm changeset --minor @alxwlw/stack -m 'The canon gains the `foo` input.'
 
    `pnpm exec stack-engine version X.Y.Z` still sets an explicit version everywhere, without a changelog.
 
-3. Read the diff: the version and the changelog texts. A new package under `packages/*` is picked up by `stack-engine`
+4. Read the diff: the version and the changelog texts. A new package under `packages/*` is picked up by `stack-engine`
    and by the `publish` job by itself; only the first release of a new package name needs work by hand (see
    [First release of a new package name](#first-release-of-a-new-package-name)).
-4. Run the repository gates:
+5. Run the repository gates:
 
    ```bash
    STACK_PRODUCT_DIR="$(scripts/product.sh)" bun test
@@ -70,7 +72,7 @@ pnpm changeset --minor @alxwlw/stack -m 'The canon gains the `foo` input.'
    `scripts/product.sh` prints the directory with alxwlw/stack at its `v1`. Without `STACK_PRODUCT_DIR` the tests that
    compare this repository with the workflows there are skipped on a developer's machine.
 
-5. Open a PR titled `chore(release): X.Y.Z` and merge it.
+6. Open a PR titled `chore(release): X.Y.Z` and merge it.
 
 ## First release of a new package name
 
