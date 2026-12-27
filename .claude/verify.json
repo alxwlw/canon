@@ -4,10 +4,11 @@
 	"push": "required",
 	"projects": [{ "name": "canon", "path": "." }],
 	"workspace": [
+		"proto run actionlint -- -color",
 		"~/.claude/skills/review-task/scripts/cite-check \"$(git merge-base HEAD origin/main)\""
 	],
 	"project": {
-		"test": "bun test ./packages ./scripts",
+		"test": "STACK_PRODUCT_DIR=\"$(scripts/product.sh)\" bun test ./packages ./scripts tests/release.test.ts tests/renovate-ci.test.ts tests/renovate-self.test.ts tests/product-sh.test.ts",
 		"lint": "pnpm exec oxlint --type-aware",
 		"format": "pnpm exec oxfmt --check .",
 		"typecheck": "pnpm exec tsc --build"

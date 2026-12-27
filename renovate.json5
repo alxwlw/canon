@@ -1,8 +1,8 @@
-// Renovate самого alxwlw/stack: свои зависимости и пины канона. Пресет канона здесь не подключён —
+// Renovate самого alxwlw/canon: свои зависимости и пины канона. Пресет канона здесь не подключён —
 // он выключает ровно то, что этот репо двигает; пресет automerge подключён, как у потребителей. Обновления пинов → merge → тег → publish → rollout.
 {
 	$schema: 'https://docs.renovatebot.com/renovate-schema.json',
-	extends: ['config:recommended', 'github>alxwlw/stack//renovate/automerge.json5#v1'],
+	extends: ['config:recommended', 'github>alxwlw/canon//renovate/automerge.json5'],
 	// Заменяет, а не дополняет ignorePaths из config:recommended.
 	// fixtures/ — семя для тестов, версии в нём не двигаются.
 	ignorePaths: ['**/node_modules/**', 'fixtures/**'],
@@ -17,19 +17,8 @@
 	// исправление закреплённой каноном версии приходит только отсюда, с релизом.
 	osvVulnerabilityAlerts: true,
 	proto: {
-		// Дополняет '**/.prototools' по умолчанию: канон-файл назван без точки. То же у двух файлов шаблона
-		// репозитория канона (packages/engine/template).
-		managerFilePatterns: [
-			'/^packages/stack/canon/files/prototools$/',
-			'/^packages/engine/template/common/_prototools$/',
-			'/^packages/engine/template/common/packages/canon/canon/files/prototools$/',
-		],
-	},
-	'github-actions': {
-		// Дополняет '.github/workflows' по умолчанию: в шаблоне каталог назван с подчёркиванием. В группу canon pins эти
-		// файлы не входят: версию action они поднимают одной веткой с .github/workflows, где группы нет, а тест держит их
-		// равными.
-		managerFilePatterns: ['/^packages/engine/template/[^/]+/_github/workflows/[^/]+\\.yml$/'],
+		// Дополняет '**/.prototools' по умолчанию: канон-файл назван без точки.
+		managerFilePatterns: ['/^packages/stack/canon/files/prototools$/'],
 	},
 	customManagers: [
 		{
@@ -85,32 +74,8 @@
 			packageNameTemplate: 'hadolint/hadolint',
 			extractVersionTemplate: '^v(?<version>.+)$',
 		},
-		{
-			customType: 'regex',
-			description: 'Версия yamllint: константа YAMLLINT_VERSION, релизы на PyPI',
-			managerFilePatterns: ['/^packages/engine/src/guardrails-yamllint\\.ts$/'],
-			matchStrings: ["YAMLLINT_VERSION = '(?<currentValue>[^']+)'"],
-			depNameTemplate: 'yamllint',
-			datasourceTemplate: 'pypi',
-		},
-		{
-			customType: 'regex',
-			description: 'Версия pyyaml для yamllint: константа PYYAML_VERSION, релизы на PyPI',
-			managerFilePatterns: ['/^packages/engine/src/guardrails-yamllint\\.ts$/'],
-			matchStrings: ["PYYAML_VERSION = '(?<currentValue>[^']+)'"],
-			depNameTemplate: 'pyyaml',
-			datasourceTemplate: 'pypi',
-		},
-		{
-			customType: 'regex',
-			description: 'Версия pathspec для yamllint: константа PATHSPEC_VERSION, релизы на PyPI',
-			managerFilePatterns: ['/^packages/engine/src/guardrails-yamllint\\.ts$/'],
-			matchStrings: ["PATHSPEC_VERSION = '(?<currentValue>[^']+)'"],
-			depNameTemplate: 'pathspec',
-			datasourceTemplate: 'pypi',
-		},
 		// Версия foundry в блоке pin правила action-input-pin настроек канона (в `pins` ключ action стоит раньше version).
-		// Сверяет tests/cross-renovate-self.test.ts.
+		// Сверяет tests/renovate-self.test.ts.
 		{
 			customType: 'regex',
 			description: 'Версия foundry в настройках канона: релизы foundry-rs/foundry на GitHub',
@@ -131,8 +96,14 @@
 			allowedVersions: '!/-dev\\./',
 		},
 		{
-			description: 'Свои пакеты и ссылки на себя: версии ставит packages/engine/src/release.ts, v1 двигает релиз',
-			matchPackageNames: ['@alxwlw/**', 'alxwlw/stack'],
+			description: 'Пакеты канона и ссылки на продукт и на себя: версии пакетов ставит релиз (stack-engine sync-version), v1 двигают релизы продукта и канона',
+			matchPackageNames: [
+				'@alxwlw/stack',
+				'@alxwlw/oxlint-config',
+				'@alxwlw/tsconfig',
+				'alxwlw/stack',
+				'alxwlw/canon',
+			],
 			enabled: false,
 		},
 		{
@@ -145,14 +116,16 @@
 				'pnpm-workspace.yaml',
 				'package.json',
 				'packages/stack/package.json',
-				'packages/engine/package.json',
-				'packages/engine/src/guardrails-yamllint.ts',
-				'packages/engine/template/common/_prototools',
-				'packages/engine/template/common/package.json',
-				'packages/engine/template/common/packages/canon/canon/files/prototools',
 			],
 		},
-		// Связки — packages/stack/canon/bundles.json: groupName правила — 'bundle <имя записи>', matchPackageNames — её match; сверяет tests/cross-renovate-self.test.ts.
+		// Стоит после canon pins: последнее совпавшее правило задаёт groupName.
+		{
+			description: 'Движок и repo-rules выходят одним релизом продукта: одна ветка на все места, мажор и минор вместе',
+			matchPackageNames: ['@alxwlw/stack-engine', '@alxwlw/repo-rules'],
+			groupName: 'engine',
+			separateMajorMinor: false,
+		},
+		// Связки — packages/stack/canon/bundles.json: groupName правила — 'bundle <имя записи>', matchPackageNames — её match; сверяет tests/renovate-self.test.ts.
 		{
 			description: 'Связка OpenTelemetry: пакеты пинят друг друга точно, мажор и минор идут одной веткой — иначе у потребителя две копии',
 			matchPackageNames: ['@opentelemetry/**'],

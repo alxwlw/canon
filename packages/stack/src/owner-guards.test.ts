@@ -31,7 +31,7 @@ test('cli.mjs — вход в три строки: shebang node, импорт st
 
 // Строка 5 приёмки: сквозных запусков cli.mjs мало и они в двух файлах; остальное идёт в процессе. Тесты движка
 // запускают процесс входом acme (его считает сторож в source-guards.test.ts), здесь — запуски входа владельца.
-// Сверки tests/cross-* не запускают его вовсе (cross-cli-launches.test.ts), так что предел — общий.
+// Сверки в tests/ не запускают его вовсе, так что предел — общий.
 test('сквозных запусков cli.mjs — не больше пятнадцати, в двух файлах', () => {
 	const files = [...new Bun.Glob('*.test.ts').scanSync(import.meta.dir)].filter(
 		(f) => f !== 'owner-guards.test.ts',
@@ -43,6 +43,10 @@ test('сквозных запусков cli.mjs — не больше пятна
 		'owner-cli.test.ts',
 	]);
 	expect(Object.values(launches).reduce((a, b) => a + b, 0)).toBeLessThanOrEqual(15);
+	const tests = join(import.meta.dir, '..', '..', '..', 'tests');
+	const theirs = [...new Bun.Glob('*.ts').scanSync(tests)];
+	expect(theirs).toContain('release.test.ts');
+	expect(cliLaunches(tests, theirs)).toStrictEqual({ launches: {}, aliased: [] });
 });
 
 // Тесты и помощники канона зовут repo-rules через inProcessRepoRules; то же для движка и tests/ держит

@@ -101,8 +101,8 @@ it before the first release tag that carries it). Check with `npm view <name> di
    rollout).
 
    `stack-engine publish` publishes the packages in the alphabetical order of their directories and stops at the first
-   error. The canon package comes after the engine and `repo-rules`, so `@alxwlw/stack` never goes out
-   without its dependencies (`tests/cross-release.test.ts`).
+   error. `@alxwlw/stack` pins the engine and `repo-rules` to exact versions from the registry, so it never
+   goes out without its dependencies (`tests/release.test.ts`).
 
 A canon whose packages live in a private registry calls `canon-publish-registry.yml` (inputs `registry` and
 `registry-scope`, secret `registry-token`, the token of the run without it) in place of `canon-publish.yml`: the same
@@ -183,8 +183,8 @@ not run third-party code from `node_modules`; it also starts faster. That is why
 imports statically from its entry `packages/engine/src/author-bin.mjs` is `node:*` modules and engine files with the
 same property, among them `rollout.ts`, `registry.ts` (the registry wait) and `npmrc.ts` (the registry and the token
 of a package), the last two shared with the canon command. `schema` and `create` need the installed readers of the canon, so
-`schema-file.ts` and `create.ts` are imported only when these commands run. A test in `packages/engine/src/release.test.ts` keeps the
-graph closed, and one in `tests/cross-release.test.ts` keeps `rollout.ts` on it.
+`schema-file.ts` and `create.ts` are imported only when these commands run. Tests in the repository of the engine keep that
+graph closed.
 
 ## Move the floating v1 tag
 

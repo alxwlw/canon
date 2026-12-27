@@ -125,8 +125,9 @@ describe('подключение', () => {
 			AUTOMERGE_PRESET,
 		]);
 	});
+	// Без тега: #v1 появится с первым релизом этого репозитория.
 	test('свой renovate.json5: automerge последним в extends', () => {
 		const own = JSON5.parse(readFileSync(join(ROOT, 'renovate.json5'), 'utf8'));
-		expect(own.extends.at(-1)).toBe(AUTOMERGE_PRESET);
+		expect(own.extends.at(-1)).toBe('github>alxwlw/canon//renovate/automerge.json5');
 	});
 });
