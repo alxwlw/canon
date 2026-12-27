@@ -890,10 +890,11 @@ The version of a tool comes from one of three places:
 - markdownlint-cli2: the exact dependency of `@alxwlw/stack-engine`. It runs as a library through a runner script of
   the engine, under the same bun as `stack`, started with `--no-install` and with an empty bun config, so the `preload`
   of a repository's bun config file does not run.
-- yamllint: the exact version `YAMLLINT_VERSION` in `packages/engine/src/guardrails-yamllint.ts`, a file of alxwlw/stack, with its
+- yamllint: the exact version `YAMLLINT_VERSION` in `packages/engine/src/guardrails-yamllint.ts`, with its
   dependencies pinned beside it (`PYYAML_VERSION`, `PATHSPEC_VERSION`), run through the uv of the repo's
   `.prototools` pin (`uv tool run`); the Python interpreter is not pinned. The first run downloads the package
-  from PyPI; with no network and an empty cache the tool is `guardrails-unavailable`.
+  from PyPI; with no network and an empty cache the tool is `guardrails-unavailable`. The engine's sources are in
+  alxwlw/stack.
 
 The binary of a proto tool, and uv, comes from the variable `ACTIONLINT_BIN`, `SHELLCHECK_BIN`, `GITLEAKS_BIN`,
 `HADOLINT_BIN` or `UV_BIN` when it is set and not empty,
