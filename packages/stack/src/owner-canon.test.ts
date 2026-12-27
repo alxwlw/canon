@@ -121,10 +121,10 @@ test('канон Renovate: workflow и засев конфига — в кажд
 	}
 });
 
-// Связка канон-файла workflow с reusable стека проверяется в tests/cross-workflow-calls.test.ts: там разбирается YAML.
+// Связка канон-файла workflow с reusable стека проверяется в tests/product-calls.test.ts: там разбирается YAML.
 test('канон Renovate: засев конфига подключает пресет стека @v1', () => {
 	const seed = canonFile('renovate.json5');
-	expect(seed).toContain("'github>alxwlw/stack//renovate/canon.json5#v1'");
+	expect(seed).toContain("'github>alxwlw/canon//renovate/canon.json5#v1'");
 	expect(seed).toContain("'config:recommended'");
 });
 
@@ -434,8 +434,17 @@ test('TEST_SETTINGS — зеркало канона владельца: прав
 			groups: s.groups,
 			deprecatedGroups: s.deprecatedGroups,
 		});
+	// Зеркало — из движка, канон у него по адресу продукта и без переезда. Адрес и `moved` пресета этого канона
+	// точно сверяет owner-canon-address.test.ts.
+	const { rules } = OWNER_SOURCE.settings;
+	const { moved: _moved, ...renovatePreset } = rules['renovate-preset'] ?? {};
+	const owner = {
+		...OWNER_SOURCE.settings,
+		rules: { ...rules, 'renovate-preset': renovatePreset as (typeof rules)['renovate-preset'] },
+	};
 	expect(mirror(TEST_SETTINGS)).toBe(
-		mirror(OWNER_SOURCE.settings)
+		mirror(owner)
+			.replaceAll('github>alxwlw/canon//', 'github>alxwlw/stack//')
 			.replaceAll('@alxwlw/', '@test/')
 			.replaceAll('github>alxwlw/', 'github>test/'),
 	);

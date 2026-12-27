@@ -12,7 +12,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { runOwnerStack } from './testkit-owner-acceptance.ts';
 
 // Функция команды на каноне владельца: то, чего у «acme» нет — группы peers и guardrails с их портами.
-// Прочие случаи — command.test.ts.
+// Прочие случаи — alxwlw/stack:packages/engine/src/command.test.ts.
 describe('runCommand', () => {
 	let restore: () => void;
 	beforeAll(() => {

@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { BARE, repoDir, spawnIn } from '@alxwlw/stack-engine/internal/testkit.ts';
 import { expect, test } from 'bun:test';
 
-import { CLI, OWNER_SOURCE, runCli } from './testkit-owner.ts';
+import { CLI, OWNER_DEPS, runCli } from './testkit-owner.ts';
 
 test('вход: argv доходит до функции команды, код возвращается, каналы не перепутаны', async () => {
 	const dir = repoDir(BARE);
@@ -39,7 +39,7 @@ test('вход: argv доходит до функции команды, код �
 	});
 }, 60_000);
 
-test('версия проводника — версия stack, даже когда у репозитория свой repo-rules в node_modules', async () => {
+test('версия проводника — repo-rules из dependencies stack, даже когда у репозитория свой repo-rules в node_modules', async () => {
 	const dir = repoDir({
 		'node_modules/@alxwlw/repo-rules/package.json':
 			'{"name":"@alxwlw/repo-rules","version":"0.0.1","type":"module","exports":{".":"./src/main.mjs"}}',
@@ -47,5 +47,5 @@ test('версия проводника — версия stack, даже ког�
 			'export const main = (_a, _e, out) => (out("0.0.1"), 0);\nexport const run = main;\n',
 	});
 	const r = await spawnIn(['bun', CLI, 'repo-rules', '--version'], dir);
-	expect(r).toStrictEqual({ code: 0, out: `${OWNER_SOURCE.manifest.version}\n`, err: '' });
+	expect(r).toStrictEqual({ code: 0, out: `${OWNER_DEPS['@alxwlw/repo-rules']}\n`, err: '' });
 });

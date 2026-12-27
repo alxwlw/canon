@@ -1,13 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { ROOT } from '@alxwlw/stack-engine/internal/testkit.ts';
+import { WORKFLOW_FILE } from '@alxwlw/stack-engine/internal/toolchain-pins.ts';
 import { expect, test } from 'bun:test';
 import { parse as parseYaml } from 'yaml';
 
-import { ROOT } from '../packages/engine/src/testkit.ts';
-import { WORKFLOW_FILE } from '../packages/engine/src/toolchain-pins.ts';
 import { OWNER_SOURCE } from '../packages/stack/src/testkit-owner.ts';
 import { declaresWorkflowCall } from './testkit-calls.ts';
+import { describeProduct, productDir, readProduct } from './testkit-product.ts';
 
 // Настройка потребителя — `vars.*` и `secrets.*` канонных workflow и reusable workflow стека: их зовут не
 // только канон-файлы, но и свой вызов потребителя. Таблица README перечисляет их руками, поэтому сверяется в
@@ -38,11 +39,14 @@ function settingsOf(text: string): string[] {
 
 const CANON = OWNER_SOURCE.entries.filter((e) => WORKFLOW_FILE.test(e.dest)).map((e) => e.content);
 
-const REUSABLE = [...new Bun.Glob('.github/workflows/*.{yml,yaml}').scanSync({ cwd: ROOT })]
-	.filter((path) =>
-		declaresWorkflowCall((parseYaml(readFileSync(join(ROOT, path), 'utf8')) as Workflow).on),
-	)
-	.toSorted();
+// Reusable workflow продукта: пути от корня alxwlw/stack.
+function reusableWorkflows(): string[] {
+	const cwd = productDir();
+	if (cwd === null) throw new Error('STACK_PRODUCT_DIR is not set: see scripts/product.sh');
+	return [...new Bun.Glob('.github/workflows/*.{yml,yaml}').scanSync({ cwd })]
+		.filter((path) => declaresWorkflowCall((parseYaml(readProduct(path)) as Workflow).on))
+		.toSorted();
+}
 
 // Строки таблицы раздела «Variables and secrets»: вид из второй ячейки, по записи на каждую часть первой
 // ячейки между запятыми, в обратных кавычках она или нет; пустая ячейка даёт запись с пустым именем.
@@ -64,25 +68,27 @@ function readmeSettings(): string[] {
 		.toSorted();
 }
 
-test('README: таблица «Variables and secrets» называет ровно то, что читают канонные и reusable workflow', () => {
-	const reusable = REUSABLE.map((path) => readFileSync(join(ROOT, path), 'utf8'));
-	const read = [...new Set([...CANON, ...reusable].flatMap(settingsOf))].toSorted();
-	expect(readmeSettings()).toStrictEqual(read);
-});
+describeProduct('README против workflow продукта', () => {
+	test('README: таблица «Variables and secrets» называет ровно то, что читают канонные и reusable workflow', () => {
+		const reusable = reusableWorkflows().map((path) => readProduct(path));
+		const read = [...new Set([...CANON, ...reusable].flatMap(settingsOf))].toSorted();
+		expect(readmeSettings()).toStrictEqual(read);
+	});
 
-test('обход видит восемь reusable workflow', () => {
-	expect(REUSABLE).toStrictEqual(
-		[
-			'canon-publish-registry.yml',
-			'canon-publish.yml',
-			'canon-rollout.yml',
-			'check.yml',
-			'gates.yml',
-			'renovate-post-sync.yml',
-			'renovate.yml',
-			'sync.yml',
-		].map((f) => `.github/workflows/${f}`),
-	);
+	test('обход видит восемь reusable workflow', () => {
+		expect(reusableWorkflows()).toStrictEqual(
+			[
+				'canon-publish-registry.yml',
+				'canon-publish.yml',
+				'canon-rollout.yml',
+				'check.yml',
+				'gates.yml',
+				'renovate-post-sync.yml',
+				'renovate.yml',
+				'sync.yml',
+			].map((f) => `.github/workflows/${f}`),
+		);
+	});
 });
 
 test('`settingsOf`: комментарий и секрет вызова — не настройки', () => {

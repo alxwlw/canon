@@ -15,7 +15,7 @@
 	"license": "MIT",
 	"repository": {
 		"type": "git",
-		"url": "git+https://github.com/alxwlw/stack.git",
+		"url": "git+https://github.com/alxwlw/canon.git",
 		"directory": "packages/tsconfig"
 	},
 	"files": [

@@ -7,7 +7,7 @@ import JSON5 from 'json5';
 // Ночное окно — отдельный пресет, а не часть канона: расписание канон оставляет за потребителем,
 // и окно подключает тот, чей Renovate запускается ночью (таймером хоста), а не каждый, кто взял канон.
 const ROOT = join(import.meta.dir, '..', '..', '..');
-const NIGHT_PRESET = 'github>alxwlw/stack//renovate/night.json5#v1';
+const NIGHT_PRESET = 'github>alxwlw/canon//renovate/night.json5#v1';
 
 const source = readFileSync(join(ROOT, 'renovate', 'night.json5'), 'utf8');
 const preset = JSON5.parse(source) as Record<string, unknown>;

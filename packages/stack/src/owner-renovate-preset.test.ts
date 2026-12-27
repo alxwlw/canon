@@ -8,7 +8,7 @@ import JSON5 from 'json5';
 import { OWNER_CANON } from './testkit-owner.ts';
 
 // Пресет Renovate живёт в корне репо, а не в npm-пакете: потребитель подключает его как
-// github>alxwlw/stack//renovate/canon.json5#v1, Renovate читает файл с GitHub по тегу.
+// github>alxwlw/canon//renovate/canon.json5#v1, Renovate читает файл с GitHub по тегу.
 const ROOT = join(import.meta.dir, '..', '..', '..');
 
 interface Rule {
@@ -41,6 +41,20 @@ test('пресет: выключает пакеты канона и ссылки
 	expect(disabled((r) => r.matchPackageNames?.includes('@alxwlw/**') === true)).toBe(true);
 	// github-actions даёт ссылке alxwlw/stack/.github/workflows/check.yml@v1 packageName alxwlw/stack.
 	expect(disabled((r) => r.matchPackageNames?.includes('alxwlw/stack') === true)).toBe(true);
+	// Ссылку на пресет канона (github>alxwlw/canon//…#v1) Renovate тоже считает зависимостью.
+	expect(rules[0]).toStrictEqual({
+		description: expect.any(String),
+		matchPackageNames: ['@alxwlw/**', 'alxwlw/stack', 'alxwlw/canon'],
+		enabled: false,
+	});
+	// Описание объясняет каждое из трёх имён: его читают в логе и PR бота.
+	for (const reason of [
+		'@alxwlw/**',
+		'alxwlw/stack/...@v1',
+		'alxwlw/canon — ссылка на сам пресет',
+	]) {
+		expect(rules[0]?.description).toContain(reason);
+	}
 });
 
 test('пресет: выключает packageManager и engines', () => {

@@ -30,8 +30,8 @@ test('cli.mjs — вход в три строки: shebang node, импорт st
 });
 
 // Строка 5 приёмки: сквозных запусков cli.mjs мало и они в двух файлах; остальное идёт в процессе. Тесты движка
-// запускают процесс входом acme (его считает сторож в source-guards.test.ts), здесь — запуски входа владельца.
-// Сверки tests/cross-* не запускают его вовсе (cross-cli-launches.test.ts), так что предел — общий.
+// запускают процесс входом acme (его считает сторож alxwlw/stack:packages/engine/src/source-guards.test.ts),
+// здесь — запуски входа владельца. Сверки в tests/ не запускают его вовсе, так что предел — общий.
 test('сквозных запусков cli.mjs — не больше пятнадцати, в двух файлах', () => {
 	const files = [...new Bun.Glob('*.test.ts').scanSync(import.meta.dir)].filter(
 		(f) => f !== 'owner-guards.test.ts',
@@ -43,16 +43,31 @@ test('сквозных запусков cli.mjs — не больше пятна
 		'owner-cli.test.ts',
 	]);
 	expect(Object.values(launches).reduce((a, b) => a + b, 0)).toBeLessThanOrEqual(15);
+	const tests = join(import.meta.dir, '..', '..', '..', 'tests');
+	const theirs = [...new Bun.Glob('*.ts').scanSync(tests)];
+	expect(theirs).toContain('release.test.ts');
+	expect(cliLaunches(tests, theirs)).toStrictEqual({ launches: {}, aliased: [] });
 });
 
-// Тесты и помощники канона зовут repo-rules через inProcessRepoRules; то же для движка и tests/ держит
-// repo-rules-port.test.ts. Динамический импорт читает экспорты пакета и сюда не входит.
+// Тесты и помощники канона, а с ними tests/ и scripts/, зовут repo-rules через inProcessRepoRules; то же для движка
+// держит сторож alxwlw/stack:tests/repo-rules-port.test.ts.
+// Динамический импорт читает экспорты пакета и сюда не входит.
 test('тесты не импортируют main repo-rules: он зовётся через inProcessRepoRules', () => {
-	const files = [...new Bun.Glob('*.ts').scanSync(import.meta.dir)].toSorted();
-	expect(files).toContain('testkit-owner.ts');
+	const root = join(import.meta.dir, '..', '..', '..');
+	const files = ['packages/stack/src', 'tests', 'scripts'].flatMap((dir) =>
+		[...new Bun.Glob('**/*.ts').scanSync(join(root, dir))].map((f) => `${dir}/${f}`),
+	);
+	// Список не должен молча опустеть: по файлу из каждого каталога.
+	for (const want of [
+		'packages/stack/src/testkit-owner.ts',
+		'tests/release.test.ts',
+		'scripts/doc-links.test.ts',
+	]) {
+		expect(files).toContain(want);
+	}
 	const direct = files.filter((f) =>
 		new Bun.Transpiler({ loader: 'ts' })
-			.scanImports(readFileSync(join(import.meta.dir, f), 'utf8'))
+			.scanImports(readFileSync(join(root, f), 'utf8'))
 			.some((i) => i.kind === 'import-statement' && i.path === '@alxwlw/repo-rules'),
 	);
 	expect(direct).toStrictEqual([]);

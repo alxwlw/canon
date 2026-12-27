@@ -12,7 +12,14 @@
 		"inline-version": {},
 		"catalog-source": {},
 		"engines-node": {},
-		"renovate-preset": { "preset": "github>alxwlw/stack//renovate/canon.json5#v1" },
+		"renovate-preset": {
+			"preset": "github>alxwlw/canon//renovate/canon.json5#v1",
+			"moved": {
+				"github>alxwlw/stack//renovate/canon.json5#v1": "github>alxwlw/canon//renovate/canon.json5#v1",
+				"github>alxwlw/stack//renovate/automerge.json5#v1": "github>alxwlw/canon//renovate/automerge.json5#v1",
+				"github>alxwlw/stack//renovate/night.json5#v1": "github>alxwlw/canon//renovate/night.json5#v1"
+			}
+		},
 		"dependabot-config": {},
 		"canon-not-extended": {
 			"seeds": {
@@ -85,7 +92,7 @@
 	},
 	"syncPr": {
 		"title": "chore(stack): канон {version}",
-		"body": "Канон `@alxwlw/stack@{version}` применён к репозиторию.\n\nИзменённые файлы:\n{files}\nРелиз: https://github.com/alxwlw/stack/releases/tag/v{version}\n",
+		"body": "Канон `@alxwlw/stack@{version}` применён к репозиторию.\n\nИзменённые файлы:\n{files}\nРелиз: https://github.com/alxwlw/canon/releases/tag/v{version}\n",
 		"closeComment": "Заменён {url} — канон {version}.",
 		"upToDateComment": "Канон {version} уже в `{base}` — этот PR устарел."
 	}

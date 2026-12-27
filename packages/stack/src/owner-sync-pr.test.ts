@@ -15,7 +15,7 @@ import {
 } from '@alxwlw/stack-engine/internal/testkit.ts';
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 
-import { OWNER_SOURCE } from './testkit-owner.ts';
+import { OWNER_DEPS, OWNER_SOURCE } from './testkit-owner.ts';
 import { publishOwner, runOwnerSyncPr } from './testkit-owner-acceptance.ts';
 
 // Тексты sync-PR канона владельца — буквально: их видит потребитель.
@@ -86,7 +86,7 @@ describe('publishChanges', () => {
 
 	test('prBody — текст описания PR, список пофайлово', () => {
 		expect(prBody(OWNER_SOURCE.settings.syncPr, '1.2.3', ['a.txt', 'b/c.txt'])).toBe(
-			'Канон `@alxwlw/stack@1.2.3` применён к репозиторию.\n\nИзменённые файлы:\n- a.txt\n- b/c.txt\n\nРелиз: https://github.com/alxwlw/stack/releases/tag/v1.2.3\n',
+			'Канон `@alxwlw/stack@1.2.3` применён к репозиторию.\n\nИзменённые файлы:\n- a.txt\n- b/c.txt\n\nРелиз: https://github.com/alxwlw/canon/releases/tag/v1.2.3\n',
 		);
 	});
 });
@@ -100,9 +100,9 @@ describe('syncPr', () => {
 			{ served: (name) => (name === '@alxwlw/repo-rules' ? 'unlisted' : 'served') },
 		);
 		expect(r.code).toBe(1);
-		expect(r.err.at(-1)).toContain(`@alxwlw/repo-rules@${OWNER_SOURCE.manifest.version}`);
+		expect(r.err.at(-1)).toContain(`@alxwlw/repo-rules@${OWNER_DEPS['@alxwlw/repo-rules']}`);
 		expect(r.journal.every((l) => l.startsWith('served '))).toBe(true);
-		expect(r.journal).toContain(`served @alxwlw/repo-rules@${OWNER_SOURCE.manifest.version}`);
+		expect(r.journal).toContain(`served @alxwlw/repo-rules@${OWNER_DEPS['@alxwlw/repo-rules']}`);
 	});
 
 	test('удержанные sync строки — в stderr, не в stdout', async () => {

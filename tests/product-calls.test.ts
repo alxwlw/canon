@@ -1,12 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { syncWorkflow } from '@alxwlw/stack-engine/internal/names.ts';
+import { dispatchRequest } from '@alxwlw/stack-engine/internal/rollout.ts';
+import { repoDir, ROOT } from '@alxwlw/stack-engine/internal/testkit.ts';
 import { describe, expect, test } from 'bun:test';
-import { parse as parseYaml } from 'yaml';
+import { parse as parseYaml, stringify as stringifyYaml } from 'yaml';
 
-import { syncWorkflow } from '../packages/engine/src/names.ts';
-import { dispatchRequest } from '../packages/engine/src/rollout.ts';
-import { ROOT } from '../packages/engine/src/testkit.ts';
 import { canonFile, OWNER_SOURCE } from '../packages/stack/src/testkit-owner.ts';
 import {
 	type Call,
@@ -15,21 +15,22 @@ import {
 	type Contract,
 	contractOf,
 	excess,
-	expectRegistryTokenEnv,
 	ownCalls,
-	ownWorkflow as ownWf,
 	ownWorkflows,
 	permissionRequests,
 	type Perms,
+	productWorkflow,
 	type Workflow,
 	WORKFLOWS,
 } from './testkit-calls.ts';
+import { describeProduct, readProduct } from './testkit-product.ts';
 
-// Канон владельца против workflow стека. Вызов reusable workflow из канон-файла должен укладываться в
+// Канон владельца и свои workflow репозитория против workflow продукта на v1. Вызов reusable workflow из канон-файла должен укладываться в
 // on.workflow_call цели: иначе у потребителя workflow падает при запуске. Правило гигиены видит один файл, а
 // согласованность вызывающего и вызываемого не видит ни оно, ни actionlint: право, которого вызывающий не даёт,
 // делает workflow недействительным целиком («Error calling workflow … is requesting …»), а равные группы
-// concurrency — тупик или отмену вызывающего (probe-4, §1, §2).
+// concurrency — тупик или отмену вызывающего (probe-4, §1, §2). Пары
+// вызовов внутри самого продукта проверяет alxwlw/stack.
 
 const rootCalls = ownCalls();
 const canonEntries = OWNER_SOURCE.entries.filter((e) => e.dest.startsWith(WORKFLOWS));
@@ -78,7 +79,7 @@ const ceilingCalls = [
 ];
 
 function calleeGroups(callee: string): string[] {
-	const wf = ownWf(callee);
+	const wf = productWorkflow(callee);
 	return [
 		...groupOf(wf.concurrency),
 		...Object.values(wf.jobs ?? {}).flatMap((j) => groupOf(j.concurrency)),
@@ -86,55 +87,67 @@ function calleeGroups(callee: string): string[] {
 }
 
 test('обход находит вызовы reusable workflow и своего action', () => {
-	expect(calls.length).toBeGreaterThanOrEqual(5);
-	const pairs = calls.map((c) => [c.from, c.target]);
-	for (const pair of [
-		['canon:files/workflow-renovate.yml', '.github/workflows/renovate.yml'],
-		['canon:files/workflow-renovate-post-sync.yml', '.github/workflows/renovate-post-sync.yml'],
-		['.github/workflows/renovate-post-sync.yml', '.github/actions/setup/action.yml'],
-		['canon:files/workflow-stack-sync.yml', '.github/workflows/sync.yml'],
-		['canon:files/workflow-stack-check.yml', '.github/workflows/check.yml'],
-		['canon:files/workflow-stack-check-infra.yml', '.github/workflows/check.yml'],
-		['.github/workflows/renovate-self.yml', '.github/workflows/renovate.yml'],
-		['.github/workflows/check.yml', '.github/actions/setup/action.yml'],
-		['.github/workflows/sync.yml', '.github/actions/setup/action.yml'],
-		['.github/workflows/gates.yml', '.github/actions/setup/action.yml'],
-		['.github/workflows/ci.yml', '.github/actions/setup/action.yml'],
-		['.github/workflows/publish.yml', '.github/actions/setup/action.yml'],
-		['.github/workflows/publish.yml', '.github/workflows/canon-publish.yml'],
-		['.github/workflows/rollout.yml', '.github/workflows/canon-rollout.yml'],
-		['.github/workflows/canon-publish.yml', '.github/actions/setup/action.yml'],
-		['.github/workflows/canon-publish.yml', '.github/actions/canon-publish/action.yml'],
-		['.github/workflows/canon-publish-registry.yml', '.github/actions/setup/action.yml'],
-		['.github/workflows/canon-publish-registry.yml', '.github/actions/canon-publish/action.yml'],
-		['.github/workflows/canon-rollout.yml', '.github/actions/setup/action.yml'],
-	]) {
-		expect(pairs).toContainEqual(pair);
-	}
-	// Пол: вызовы своих action из шагов, что уже стоят (ci 13, три canon-* 5, check, gates, publish, renovate-post-sync и
-	// sync по одному); новые его только поднимают.
-	expect(calls.filter((c) => c.step !== null).length).toBeGreaterThanOrEqual(23);
+	const canon = (file: string, target: string) => [
+		`canon:files/workflow-${file}.yml`,
+		`${WORKFLOWS}${target}.yml`,
+	];
+	const self = (file: string, target: string) => [
+		`${WORKFLOWS}${file}.yml`,
+		`${WORKFLOWS}${target}.yml`,
+	];
+	const setup = (file: string) => [`${WORKFLOWS}${file}.yml`, '.github/actions/setup/action.yml'];
+	expect(calls.map((c) => [c.from, c.target].join(' → ')).toSorted()).toStrictEqual(
+		[
+			canon('renovate', 'renovate'),
+			canon('renovate-post-sync', 'renovate-post-sync'),
+			canon('stack-check', 'check'),
+			canon('stack-check-infra', 'check'),
+			canon('stack-sync', 'sync'),
+			self('publish', 'canon-publish'),
+			self('renovate-self', 'renovate'),
+			self('rollout', 'canon-rollout'),
+			setup('ci'),
+			setup('publish'),
+		]
+			.map((pair) => pair.join(' → '))
+			.toSorted(),
+	);
 });
 
-describe('вызовы в рамках контракта цели', () => {
+describeProduct('вызовы в рамках контракта цели', () => {
 	test.each(
-		canonCalls.map(
+		calls.map(
 			(c) =>
 				[`${c.from}#${c.job}${c.step === null ? '' : `[${c.step}]`} → ${c.target}`, c] as const,
 		),
 	)('%s', (_name, call) => {
 		expect(callProblems(call, contractOf(call.target))).toEqual([]);
 	});
+
+	// Так выглядит расхождение: v1 продукта перестал принимать вход, который передаёт файл канона.
+	test('в sync.yml продукта убран вход package — проблема называет вход и файл', () => {
+		const sync = `${WORKFLOWS}sync.yml`;
+		const found = canonCalls.find((c) => c.from === 'canon:files/workflow-stack-sync.yml');
+		if (found === undefined) throw new Error('канон не зовёт sync.yml');
+		expect(found.with).toContain('package');
+		expect(callProblems(found, contractOf(sync))).toStrictEqual([]);
+		const wf = parseYaml(readProduct(sync)) as {
+			on: { workflow_call: { inputs: Record<string, unknown> } };
+		};
+		delete wf.on.workflow_call.inputs.package;
+		const dir = repoDir({
+			[`${WORKFLOWS}check.yml`]: readProduct(`${WORKFLOWS}check.yml`),
+			[sync]: stringifyYaml(wf),
+		});
+		expect(callProblems(found, contractOf(sync, { STACK_PRODUCT_DIR: dir }))).toStrictEqual([
+			`with.package: у ${sync} нет такого input`,
+		]);
+	});
 });
 
-test('канон-файлы зовут reusable workflow стека на @v1', () => {
+test('канон-файлы и свои workflow зовут продукт на @v1', () => {
 	expect(canonCalls.length).toBeGreaterThan(0);
-	for (const c of canonCalls)
-		expect({ from: c.from, ref: c.ref }).toEqual({ from: c.from, ref: 'v1' });
-});
-
-test('свой setup с registry без registry-token-var: и у канон-файлов job несёт переменную умолчания action', () => {
-	expectRegistryTokenEnv(calls);
+	for (const c of calls) expect({ from: c.from, ref: c.ref }).toEqual({ from: c.from, ref: 'v1' });
 });
 
 test('проводка канон-файлов: токен Renovate и базовая ветка sync', () => {
@@ -171,16 +184,35 @@ test('проводка канон-файлов: токен Renovate и базо�
 	expect(job('files/workflow-stack-sync.yml', 'sync')?.with?.base).toBe(
 		"${{ vars.STACK_SYNC_BASE || '' }}",
 	);
-	expect(Object.keys(job('files/workflow-stack-sync.yml', 'sync')?.with ?? {}).toSorted()).toEqual([
-		'base',
-		'registry',
-		'version',
-	]);
+});
+
+// Пакет, команду и конфиг канон называет явно: умолчания workflow продукта принадлежат продукту.
+test('канон-файлы передают в workflow продукта ровно эти входы', () => {
+	const withOf = (src: string, name: string) =>
+		(parseYaml(canonEntries.find((e) => e.src === src)?.content ?? '') as Workflow).jobs?.[name]
+			?.with;
+	const registry = "${{ vars.STACK_REGISTRY || '' }}";
+	const named = { package: '@alxwlw/stack', command: 'stack', config: '.stack.jsonc' };
+	expect(withOf('files/workflow-stack-check.yml', 'check')).toStrictEqual({ ...named, registry });
+	expect(withOf('files/workflow-stack-check-infra.yml', 'check')).toStrictEqual({
+		...named,
+		install: false,
+	});
+	expect(withOf('files/workflow-stack-sync.yml', 'sync')).toStrictEqual({
+		package: '@alxwlw/stack',
+		version: '${{ inputs.version }}',
+		base: "${{ vars.STACK_SYNC_BASE || '' }}",
+		registry,
+	});
+	expect(withOf('files/workflow-renovate-post-sync.yml', 'post-sync')).toStrictEqual({
+		command: 'stack',
+		registry,
+	});
 });
 
 // rollout шлёт workflow_dispatch каждому потребителю, какой бы у него ни был Profile: канон-файл с этим именем
 // есть в каждом Profile, и тело dispatch укладывается в его on.workflow_dispatch.inputs — иначе GitHub отвечает 422.
-describe('dispatch из packages/engine/src/rollout.ts в рамках workflow_dispatch канон-файла', () => {
+describe('dispatch из alxwlw/stack:packages/engine/src/rollout.ts в рамках workflow_dispatch канон-файла', () => {
 	test.each([...OWNER_SOURCE.settings.profiles])('%s', (profile) => {
 		const dest = `${WORKFLOWS}${syncWorkflow(OWNER_SOURCE.settings.command)}`;
 		const text = canonFile(dest, profile);
@@ -192,7 +224,7 @@ describe('dispatch из packages/engine/src/rollout.ts в рамках workflow_
 		if (wd == null) throw new Error(`${dest} (${profile}): нет on.workflow_dispatch`);
 		const contract: Contract = { inputs: wd.inputs ?? {}, secrets: {} };
 		const call: Call = {
-			from: 'packages/engine/src/rollout.ts',
+			from: 'alxwlw/stack:packages/engine/src/rollout.ts',
 			job: 'dispatch',
 			step: null,
 			target: dest,
@@ -206,34 +238,40 @@ describe('dispatch из packages/engine/src/rollout.ts в рамках workflow_
 });
 
 describe('права вызываемого reusable не шире прав вызывающего', () => {
-	test('вызовов не меньше шести: пять канонных и renovate-self.yml', () => {
-		expect(ceilingCalls.length).toBeGreaterThanOrEqual(6);
+	test('вызовов восемь: пять канонных, publish.yml, rollout.yml и renovate-self.yml', () => {
 		expect(
-			ceilingCalls
-				.map((c) => `${c.from} → ${c.callee}`)
-				.filter((s) => s.includes('renovate-self.yml')),
-		).toEqual(['.github/workflows/renovate-self.yml → renovate.yml']);
+			ceilingCalls.map((c) => `${c.from} → ${c.callee}`).filter((s) => !s.startsWith('canon:')),
+		).toEqual([
+			'.github/workflows/publish.yml → canon-publish.yml',
+			'.github/workflows/renovate-self.yml → renovate.yml',
+			'.github/workflows/rollout.yml → canon-rollout.yml',
+		]);
+		expect(ceilingCalls).toHaveLength(8);
 	});
+});
+
+describeProduct('права и группы вызываемых reusable продукта', () => {
 	test.each(ceilingCalls.map((c) => [`${c.from}#${c.job} → ${c.callee}`, c] as const))(
 		'%s',
 		(_name, call) => {
 			// Без потолка (нет ни прав джоба, ни верхних) тест не проверяет ничего.
 			expect(call.ceiling).not.toBeUndefined();
-			for (const request of permissionRequests(call.callee)) {
-				expect(excess(call.ceiling, request)).toEqual([]);
-			}
+			const requests = permissionRequests(call.callee);
+			// Пустой список сравнивать не с чем: проверка прошла бы вхолостую.
+			expect(requests.length).toBeGreaterThan(0);
+			for (const request of requests) expect(excess(call.ceiling, request)).toEqual([]);
+		},
+	);
+
+	test.each(ceilingCalls.map((c) => [`${c.from}#${c.job} → ${c.callee}`, c] as const))(
+		'группа concurrency вызывающего не совпадает с группами вызываемого: %s',
+		(_name, call) => {
+			const callee = calleeGroups(call.callee).map((g) => g.toLowerCase());
+			expect(call.callerGroups.length).toBeGreaterThan(0);
+			for (const g of call.callerGroups) expect(callee).not.toContain(g.toLowerCase());
 		},
 	);
 });
-
-test.each(ceilingCalls.map((c) => [`${c.from}#${c.job} → ${c.callee}`, c] as const))(
-	'группа concurrency вызывающего не совпадает с группами вызываемого: %s',
-	(_name, call) => {
-		const callee = calleeGroups(call.callee).map((g) => g.toLowerCase());
-		expect(call.callerGroups.length).toBeGreaterThan(0);
-		for (const g of call.callerGroups) expect(callee).not.toContain(g.toLowerCase());
-	},
-);
 
 describe('у джоба с uses: нет timeout-minutes', () => {
 	const files = [...own, ...canonEntries.map((e) => [`canon:${e.src}`, e.content] as const)];
@@ -241,7 +279,7 @@ describe('у джоба с uses: нет timeout-minutes', () => {
 		const usesJobs = files.flatMap(([, text]) =>
 			Object.values((parseYaml(text) as Workflow).jobs ?? {}).filter((j) => j.uses !== undefined),
 		);
-		expect(usesJobs.length).toBeGreaterThanOrEqual(6);
+		expect(usesJobs.length).toBeGreaterThanOrEqual(8);
 	});
 	test.each(files.map(([p, t]) => [p, t] as const))('%s', (_p, text) => {
 		for (const j of Object.values((parseYaml(text) as Workflow).jobs ?? {})) {

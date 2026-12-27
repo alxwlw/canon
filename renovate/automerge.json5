@@ -1,6 +1,6 @@
-// Автослив alxwlw/stack для Renovate: patch, minor dev-зависимостей и actions от версии 1, lock file maintenance.
-// Подключение после пресета канона: extends: ['config:recommended', 'github>alxwlw/stack//renovate/canon.json5#v1',
-// 'github>alxwlw/stack//renovate/automerge.json5#v1'].
+// Автослив alxwlw/canon для Renovate: patch, minor dev-зависимостей и actions от версии 1, lock file maintenance.
+// Подключение после пресета канона: extends: ['config:recommended', 'github>alxwlw/canon//renovate/canon.json5#v1',
+// 'github>alxwlw/canon//renovate/automerge.json5#v1'].
 // Вливает сам Renovate на следующем прогоне, когда все проверки ветки зелёные; ветку без проверок он не вливает.
 // Не GitHub auto-merge: у веток нет обязательных проверок, а платформа вливает и без них.
 // Группа вливается, только если подходит каждое обновление в ней (исходник Renovate, сборка групп:

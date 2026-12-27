@@ -1,28 +1,23 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { basename, join, relative } from 'node:path';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
+import { parsePins } from '@alxwlw/stack-engine/internal/canon.ts';
+import { PROTO_GUARDRAIL_TOOLS } from '@alxwlw/stack-engine/internal/guardrails-port.ts';
 import { describe, expect, test } from 'bun:test';
 import JSON5 from 'json5';
 
-import { parsePins } from '../packages/engine/src/canon.ts';
-import { PROTO_GUARDRAIL_TOOLS } from '../packages/engine/src/guardrails-port.ts';
-import {
-	PATHSPEC_VERSION,
-	PYYAML_VERSION,
-	YAMLLINT_VERSION,
-} from '../packages/engine/src/guardrails-yamllint.ts';
 import { canonBundles } from '../packages/stack/src/testkit-owner.ts';
 
 const ROOT = join(import.meta.dir, '..');
-const AUTOMERGE_PRESET = 'github>alxwlw/stack//renovate/automerge.json5#v1';
+// Без тега: #v1 появится с первым релизом этого репозитория.
+const AUTOMERGE_PRESET = 'github>alxwlw/canon//renovate/automerge.json5';
 
-// Renovate самого стека двигает пины канона. Пресет канона он подключать не должен: тот выключает
+// Renovate самого репозитория канона двигает пины канона. Пресет канона он подключать не должен: тот выключает
 // proto и каталог dev — ровно то, что здесь нужно поднимать.
 const ownRenovate = JSON5.parse(readFileSync(join(ROOT, 'renovate.json5'), 'utf8')) as {
 	extends?: string[];
 	osvVulnerabilityAlerts?: unknown;
 	proto?: { managerFilePatterns?: string[] };
-	'github-actions'?: { managerFilePatterns?: string[] };
 	customManagers?: {
 		customType?: string;
 		managerFilePatterns?: string[];
@@ -41,7 +36,7 @@ const ownRenovate = JSON5.parse(readFileSync(join(ROOT, 'renovate.json5'), 'utf8
 		enabled?: boolean;
 		allowedVersions?: string;
 		automerge?: boolean;
-		minimumReleaseAgeBehaviour?: string;
+		minimumReleaseAge?: string;
 	}[];
 };
 
@@ -53,10 +48,8 @@ function hits(pattern: string, file: string): boolean {
 }
 
 test('свой renovate.json5: без пресета канона', () => {
-	// Пресет канона — любая ссылка на репо стека в extends, кроме пресета automerge (он подключён, как у потребителей).
-	expect(
-		(ownRenovate.extends ?? []).some((e) => e.includes('alxwlw/stack') && e !== AUTOMERGE_PRESET),
-	).toBe(false);
+	// Из пресетов канона подключён только automerge, как у потребителей.
+	expect(ownRenovate.extends).toStrictEqual(['config:recommended', AUTOMERGE_PRESET]);
 });
 
 // Пресет канона выключает у потребителя каталоги канона, и исправления уязвимостей в них бот там не предлагает:
@@ -65,21 +58,42 @@ test('свой renovate.json5: уязвимости берутся из OSV', ()
 	expect(ownRenovate.osvVulnerabilityAlerts).toBe(true);
 });
 
-test('свой renovate.json5: свои пакеты и ссылки на стек выключены одним правилом', () => {
-	const rule = (ownRenovate.packageRules ?? []).find(
-		(r) =>
-			r.enabled === false &&
-			(r.matchPackageNames ?? []).includes('@alxwlw/**') &&
-			(r.matchPackageNames ?? []).includes('alxwlw/stack'),
-	);
-	expect(rule).toBeDefined();
-	// Точный список: '!alxwlw/stack' в нём отменил бы отключение для ссылок на стек, а includes это пропустит.
-	expect(rule?.matchPackageNames).toEqual(['@alxwlw/**', 'alxwlw/stack']);
-	// match* внутри правила Renovate склеивает через И, exclude* вычитает: лишний matchManagers или
-	// excludePackageNames сузил бы правило, и ссылки alxwlw/stack@v1 в github-actions остались бы включёнными.
-	expect(Object.keys(rule ?? {}).filter((k) => /^(match|exclude)/.test(k))).toEqual([
-		'matchPackageNames',
+// match* внутри правила Renovate склеивает через И, exclude* вычитает: лишнее условие сузило бы правило.
+const conditions = (rule: object | undefined) =>
+	Object.keys(rule ?? {}).filter((k) => /^(match|exclude)/.test(k));
+
+test('свой renovate.json5: пакеты канона и ссылки на продукт и на себя выключены одним правилом', () => {
+	const off = (ownRenovate.packageRules ?? []).filter((r) => r.enabled === false);
+	expect(off).toHaveLength(1);
+	// Точный список: движок и repo-rules здесь поднимает бот, '!имя' отменил бы отключение.
+	expect(off[0]?.matchPackageNames).toStrictEqual([
+		'@alxwlw/stack',
+		'@alxwlw/oxlint-config',
+		'@alxwlw/tsconfig',
+		'alxwlw/stack',
+		'alxwlw/canon',
 	]);
+	expect(conditions(off[0])).toStrictEqual(['matchPackageNames']);
+});
+
+// Движок приходит из реестра: все его места поднимает одна ветка, отдельно от пинов канона.
+test('свой renovate.json5: движок и repo-rules — одна группа engine после canon pins', () => {
+	const rules = ownRenovate.packageRules ?? [];
+	const canonIdx = rules.findIndex((r) => r.groupName === 'canon pins');
+	const found = rules.flatMap((r, i) => (r.groupName === 'engine' ? [i] : []));
+	expect(canonIdx).toBeGreaterThanOrEqual(0);
+	expect(found).toHaveLength(1);
+	expect(found[0]).toBeGreaterThan(canonIdx);
+	const rule = rules[found[0] ?? -1];
+	expect(rule?.matchPackageNames).toStrictEqual(['@alxwlw/stack-engine', '@alxwlw/repo-rules']);
+	expect(conditions(rule)).toStrictEqual(['matchPackageNames']);
+	expect(rule?.separateMajorMinor).toBe(false);
+	// Своя выдержка перекрывает 3 дня пресета automerge для devDependencies: все места поднимаются разом.
+	expect(rule?.minimumReleaseAge).toBe('1 day');
+	// Ни одно позднее правило не задаёт другую.
+	expect(rules.slice((found[0] ?? -1) + 1).some((r) => r.minimumReleaseAge !== undefined)).toBe(
+		false,
+	);
 });
 
 test('свой renovate.json5: proto видит канон-prototools, jsonata — catalogs.json', () => {
@@ -96,79 +110,21 @@ test('свой renovate.json5: proto видит канон-prototools, jsonata �
 
 test('свой renovate.json5: канон и корень — одна группа canon pins', () => {
 	const group = (ownRenovate.packageRules ?? []).find((r) => r.groupName === 'canon pins');
-	for (const f of [
+	const files = [
 		'packages/stack/canon/files/prototools',
 		'packages/stack/canon/catalogs.json',
 		'.prototools',
 		'pnpm-workspace.yaml',
 		'package.json',
 		'packages/stack/package.json',
-		'packages/engine/package.json',
-		'packages/engine/src/guardrails-yamllint.ts',
-		'packages/engine/template/common/_prototools',
-		'packages/engine/template/common/package.json',
-		'packages/engine/template/common/packages/canon/canon/files/prototools',
-	]) {
-		expect(existsSync(join(ROOT, f))).toBe(true);
-		expect((group?.matchFileNames ?? []).some((g) => new Bun.Glob(g).match(f))).toBe(true);
-	}
+	];
+	// Точный список: путь к файлу, которого здесь нет, не остаётся незамеченным.
+	expect(group?.matchFileNames).toStrictEqual(files);
+	for (const f of files) expect(existsSync(join(ROOT, f))).toBe(true);
 	// Лишний match*/exclude* сузил бы группу: часть файлов ушла бы из canon pins в отдельные PR.
 	expect(Object.keys(group ?? {}).filter((k) => /^(match|exclude)/.test(k))).toEqual([
 		'matchFileNames',
 	]);
-});
-
-// Пины шаблона репозитория канона равны пинам этого репозитория (tests/template.test.ts), поэтому поднимаются с ними
-// одной веткой. Файлы с пинами находит обход: новый попадает под проверку сам.
-describe('renovate.json5: пины шаблона репозитория канона', () => {
-	const DIR = 'packages/engine/template';
-	const files = readdirSync(join(ROOT, DIR), { recursive: true, withFileTypes: true })
-		.filter((e) => e.isFile())
-		.map((e) => relative(ROOT, join(e.parentPath, e.name)));
-	const withPin = (pin: RegExp) =>
-		files.filter((f) => pin.test(readFileSync(join(ROOT, f), 'utf8'))).toSorted();
-	const group = (ownRenovate.packageRules ?? []).find((r) => r.groupName === 'canon pins');
-	const grouped = (f: string) =>
-		(group?.matchFileNames ?? []).some((g) => new Bun.Glob(g).match(f));
-	const seenBy = (patterns: string[] | undefined, f: string) =>
-		(patterns ?? []).some((p) => hits(p, f));
-
-	test('версии инструментов: менеджер proto, группа canon pins', () => {
-		const found = withPin(/^\w+ = "\d/m);
-		expect(found).toHaveLength(2);
-		for (const f of found) {
-			expect({
-				f,
-				seen: seenBy(ownRenovate.proto?.managerFilePatterns, f),
-				grouped: grouped(f),
-			}).toStrictEqual({ f, seen: true, grouped: true });
-		}
-	});
-
-	test('packageManager: package.json менеджер npm видит сам, группа canon pins', () => {
-		const found = withPin(/"packageManager": "\w+@\d/);
-		expect(found).toHaveLength(1);
-		for (const f of found) {
-			expect({ f, name: basename(f), grouped: grouped(f) }).toStrictEqual({
-				f,
-				name: 'package.json',
-				grouped: true,
-			});
-		}
-	});
-
-	// Своя группа у шаблона разнесла бы action на две ветки, и обе были бы красными: тест держит версии равными.
-	test('чужие actions: менеджер github-actions, без группы — как .github/workflows', () => {
-		const found = withPin(/uses: (?!alxwlw\/stack\/|\.\/)\S+@/);
-		expect(found.length).toBeGreaterThan(0);
-		for (const f of found) {
-			expect({
-				f,
-				seen: seenBy(ownRenovate['github-actions']?.managerFilePatterns, f),
-				grouped: grouped(f),
-			}).toStrictEqual({ f, seen: true, grouped: grouped('.github/workflows/ci.yml') });
-		}
-	});
 });
 
 // Связка из canon/bundles.json бампается одной веткой: своё правило 'bundle <имя>' с тем же matchPackageNames.
@@ -196,13 +152,14 @@ describe('renovate.json5: правила связок canon/bundles.json', () =>
 		},
 	);
 
-	test('правило группы по именам пакетов — правило связки из canon/bundles.json', () => {
+	test('правило группы по именам пакетов — правило связки из canon/bundles.json или группа engine', () => {
 		// Правило с groupName и matchPackageNames группирует пакеты в одну ветку — это связка, и её запись обязана быть.
+		// Пакеты группы engine потребителю ставит канон, связкой они не являются.
 		const orphans = rules
 			.filter((r) => r.groupName !== undefined && r.matchPackageNames !== undefined)
 			.map((r) => r.groupName)
 			.filter((g) => !Object.keys(bundles).some((n) => g === `bundle ${n}`));
-		expect(orphans).toStrictEqual([]);
+		expect(orphans).toStrictEqual(['engine']);
 	});
 });
 
@@ -261,31 +218,6 @@ describe('renovate.json5: версии инструментов guardrails', () 
 			}
 		},
 	);
-
-	test('yamllint: одна запись pypi, константа из файла', () => {
-		const found = managers.filter((c) => c.depNameTemplate === 'yamllint');
-		expect(found).toHaveLength(1);
-		const c = found[0];
-		const file = 'packages/engine/src/guardrails-yamllint.ts';
-		expect(c?.datasourceTemplate).toBe('pypi');
-		expect(covers(c ?? {}, file)).toBe(true);
-		const matches = (c?.matchStrings ?? []).flatMap((m) => [...read(file).matchAll(toRegExp(m))]);
-		expect(matches.map((m) => m.groups?.currentValue)).toStrictEqual([YAMLLINT_VERSION]);
-	});
-
-	test.each([
-		['pyyaml', PYYAML_VERSION],
-		['pathspec', PATHSPEC_VERSION],
-	])('%s: одна запись pypi, константа из файла', (name, version) => {
-		const found = managers.filter((c) => c.depNameTemplate === name);
-		expect(found).toHaveLength(1);
-		const c = found[0];
-		const file = 'packages/engine/src/guardrails-yamllint.ts';
-		expect(c?.datasourceTemplate).toBe('pypi');
-		expect(covers(c ?? {}, file)).toBe(true);
-		const matches = (c?.matchStrings ?? []).flatMap((m) => [...read(file).matchAll(toRegExp(m))]);
-		expect(matches.map((m) => m.groups?.currentValue)).toStrictEqual([version]);
-	});
 });
 
 // Версию foundry у потребителей бот ведёт сам (вход version действия), а в настройках канона её ведёт этот репо:
@@ -397,25 +329,4 @@ describe('renovate.json5: версия foundry в настройках кано�
 			(group?.matchFileNames ?? []).some((g) => g === SETTINGS || new Bun.Glob(g).match(SETTINGS)),
 		).toBe(false);
 	});
-});
-
-// Мажор Renovate — тег образа ghcr.io/renovatebot/renovate (вход renovate-version). ghcr.io не отдаёт время релиза,
-// и при minimumReleaseAge без timestamp-optional обновление навсегда остаётся pending: PR на новый мажор не открыт.
-test('renovate.json5: мажор Renovate не застревает без времени релиза', () => {
-	const image = 'ghcr.io/renovatebot/renovate';
-	// Образ — умолчание action: правило нужно, пока renovate.yml задаёт версию этому action.
-	expect(readFileSync(join(ROOT, '.github/workflows/renovate.yml'), 'utf8')).toMatch(
-		/uses: renovatebot\/github-action@\S+\n {8}with:\n(?: {10}.*\n)*? {10}renovate-version: /,
-	);
-	const rules = ownRenovate.packageRules ?? [];
-	const idx = rules.findLastIndex((r) => r.matchPackageNames?.includes(image));
-	const rule = rules[idx];
-	expect(rule?.minimumReleaseAgeBehaviour).toBe('timestamp-optional');
-	// Точный список и ни одного другого match*/exclude*: лишнее условие или '!' сузили бы правило.
-	expect(rule?.matchPackageNames).toStrictEqual([image]);
-	expect(Object.keys(rule ?? {}).filter((k) => /^(match|exclude)/.test(k))).toStrictEqual([
-		'matchPackageNames',
-	]);
-	// Ни одно позднее правило не возвращает обязательное время релиза.
-	expect(rules.slice(idx + 1).some((r) => r.minimumReleaseAgeBehaviour !== undefined)).toBe(false);
 });

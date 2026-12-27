@@ -2,13 +2,14 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { ROOT } from '@alxwlw/stack-engine/internal/testkit.ts';
 import { parse as parseYaml } from 'yaml';
 
-import { ROOT } from '../packages/engine/src/testkit.ts';
+import { readProduct } from './testkit-product.ts';
 
 export const inputs = (): Record<string, { default?: unknown }> =>
 	(
-		parseYaml(readFileSync(join(ROOT, '.github/workflows/gates.yml'), 'utf8')) as {
+		parseYaml(readProduct('.github/workflows/gates.yml')) as {
 			on: { workflow_call: { inputs: Record<string, { default?: unknown }> } };
 		}
 	).on.workflow_call.inputs;

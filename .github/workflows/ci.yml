@@ -1,0 +1,38 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+# Only actions/checkout takes the token: contents: read.
+permissions:
+  contents: read
+# A PR cancels its previous run, a push to main is not cancelled: the group with run_id is unique (a shared group would
+# cancel a waiting run even with cancel-in-progress: false).
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  ci:
+    runs-on: ${{ vars.RUNNER_LABEL || 'ubuntu-latest' }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: alxwlw/stack/.github/actions/setup@v1
+      # The sources of the product at v1: the tests compare the canon with its workflows.
+      - name: product
+        run: |
+          dir="$(scripts/product.sh)"
+          echo "STACK_PRODUCT_DIR=$dir" >> "$GITHUB_ENV"
+      - run: bun test
+      - run: pnpm exec oxlint --type-aware
+      - run: pnpm exec oxfmt --check .
+      - run: pnpm exec tsc --build
+      - run: pnpm exec stack-engine schema --check
+      - run: proto run actionlint -- -color
+      # The version is the input renovate-version of the product's Renovate workflow: the major that reads the configs at
+      # the consumers checks them. --no-global: the bot reads these files as repository configs; without the flag the
+      # validator lets options that are global only pass.
+      - name: Renovate configs are valid
+        run: |
+          version="$(awk -F"'" '/^ *renovate-version:/ { print $2 }' "$STACK_PRODUCT_DIR/.github/workflows/renovate.yml")"
+          npx --yes --package "renovate@${version:?no line renovate-version: \'<major>\' in alxwlw/stack/.github/workflows/renovate.yml}" -- renovate-config-validator --strict --no-global renovate.json5 renovate/canon.json5 renovate/automerge.json5 renovate/night.json5 packages/stack/canon/files/renovate.template.json5

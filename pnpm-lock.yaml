@@ -212,6 +212,9 @@ importers:
 
   .:
     devDependencies:
+      '@alxwlw/stack-engine':
+        specifier: 1.28.0
+        version: 1.28.0(supports-color@7.2.0)
       '@changesets/cli':
         specifier: 3.2.0
         version: 3.2.0
@@ -246,24 +249,6 @@ importers:
         specifier: ^2.9.1
         version: 2.9.1
 
-  packages/engine:
-    dependencies:
-      '@alxwlw/repo-rules':
-        specifier: 1.28.0
-        version: link:../repo-rules
-      json5:
-        specifier: ^2.2.3
-        version: 2.2.3
-      jsonc-parser:
-        specifier: ^3.3.1
-        version: 3.3.1
-      markdownlint-cli2:
-        specifier: 0.25.0
-        version: 0.25.0(supports-color@7.2.0)
-      yaml:
-        specifier: ^2.9.1
-        version: 2.9.1
-
   packages/oxlint-config:
     dependencies:
       '@microsoft/tsdoc':
@@ -278,7 +263,7 @@ importers:
     devDependencies:
       '@alxwlw/stack-engine':
         specifier: 1.28.0
-        version: link:../engine
+        version: 1.28.0(supports-color@7.2.0)
       oxlint:
         specifier: catalog:dev
         version: 1.99.0(oxlint-tsgolint@7.1.2000)
@@ -286,16 +271,14 @@ importers:
         specifier: catalog:dev
         version: 7.1.2000
 
-  packages/repo-rules: {}
-
   packages/stack:
     dependencies:
       '@alxwlw/repo-rules':
         specifier: 1.28.0
-        version: link:../repo-rules
+        version: 1.28.0
       '@alxwlw/stack-engine':
         specifier: 1.28.0
-        version: link:../engine
+        version: 1.28.0(supports-color@7.2.0)
     devDependencies:
       ioredis:
         specifier: ^6.2.0
@@ -314,7 +297,7 @@ importers:
     devDependencies:
       '@alxwlw/stack-engine':
         specifier: 1.28.0
-        version: link:../engine
+        version: 1.28.0(supports-color@7.2.0)
       '@types/bun':
         specifier: catalog:dev
         version: 1.5.0
@@ -326,6 +309,15 @@ importers:
         version: 7.1.2
 
 packages:
+
+  '@alxwlw/repo-rules@1.28.0':
+    resolution: {integrity: sha512-KmkJYWQkHlTphoa7a740tASeaJeo1J4LjKMoIEqWV/6ZTnn/G3/ORqzq1E6j8zZAVcE9qU+ZVSlzQMRYNaqFNA==}
+    engines: {node: '>=20'}
+    hasBin: true
+
+  '@alxwlw/stack-engine@1.28.0':
+    resolution: {integrity: sha512-xbuemra3HL7mM89Pac+brRQkQgyGcn7TvkPc0ilWMGoyJ/LpNl+Boe8e0dzir03Daxo0XwyMsyw7RxHfqokLCg==}
+    hasBin: true
 
   '@changesets/apply-release-plan@8.2.0':
     resolution: {integrity: sha512-ZtItaDXkswepcTn4U8smOs66iRvsIzqhTLAe3YmMA7rgmqr2DYsIFk83PZP8mbjGRtDQS8FQLskYwle17VLA7A==}
@@ -1303,10 +1295,6 @@ packages:
     resolution: {integrity: sha512-Z+8unD6em/MJwyrkWQ2M3wygRGI1+MztbutiNwk1DCuEPXOZRWGjtcMPZYP1exY9iNZMhd7ZOSMQSo9WYtiQRw==}
     hasBin: true
 
-  ignore@7.0.16:
-    resolution: {integrity: sha512-52N+Y4HRMOJmbLmr+DqO4iSRyyB7N52gm7PWCT6h0p978+oKbqHCB7gIJIwZvBUsjlSdWbrBFqUSmIFNZMpn0A==}
-    engines: {node: '>= 4'}
-
   ignore@7.0.17:
     resolution: {integrity: sha512-0c3zcBRlWmcKhcIQWckzkYncJRv5HHB8O32wO/FcWL8DDXWDJgiEF6SX9ThbTv5h/eZ+xJK+VvDjjQ+cQJhp3Q==}
     engines: {node: '>= 4'}
@@ -1752,6 +1740,18 @@ packages:
     resolution: {integrity: sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==}
 
 snapshots:
+
+  '@alxwlw/repo-rules@1.28.0': {}
+
+  '@alxwlw/stack-engine@1.28.0(supports-color@7.2.0)':
+    dependencies:
+      '@alxwlw/repo-rules': 1.28.0
+      json5: 2.2.3
+      jsonc-parser: 3.3.1
+      markdownlint-cli2: 0.25.0(supports-color@7.2.0)
+      yaml: 2.9.1
+    transitivePeerDependencies:
+      - supports-color
 
   '@changesets/apply-release-plan@8.2.0':
     dependencies:
@@ -2453,7 +2453,7 @@ snapshots:
     dependencies:
       '@sindresorhus/merge-streams': 4.0.0
       fast-glob: 3.3.3
-      ignore: 7.0.16
+      ignore: 7.0.17
       is-path-inside: 4.0.0
       micromatch: 4.0.8
       slash: 5.1.0
@@ -2472,8 +2472,6 @@ snapshots:
       function-bind: 1.1.2
 
   human-id@4.2.2: {}
-
-  ignore@7.0.16: {}
 
   ignore@7.0.17: {}
 

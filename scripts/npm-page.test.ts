@@ -4,9 +4,8 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { releasePackages } from '@alxwlw/stack-engine/internal/release.ts';
 import { describe, expect, test } from 'bun:test';
-
-import { releasePackages } from '../packages/engine/src/release.ts';
 
 const ROOT = join(import.meta.dir, '..');
 const PUBLISHED = releasePackages(ROOT).filter((p) => p.published);
@@ -14,11 +13,17 @@ const PUBLISHED = releasePackages(ROOT).filter((p) => p.published);
 interface Manifest {
 	description?: unknown;
 	keywords?: unknown;
-	repository?: { directory?: unknown };
+	repository?: unknown;
 }
 
 test('есть что проверять', () => {
 	expect(PUBLISHED.length).toBeGreaterThan(0);
+});
+
+test('страница @alxwlw/stack ведёт в руководство этого репозитория', () => {
+	expect(readFileSync(join(ROOT, 'packages', 'stack', 'README.md'), 'utf8')).toContain(
+		'[Full guide](https://github.com/alxwlw/canon#readme)',
+	);
 });
 
 describe.each(PUBLISHED.map((p) => [p.name, p.dir] as const))('%s', (name, dir) => {
@@ -43,7 +48,12 @@ describe.each(PUBLISHED.map((p) => [p.name, p.dir] as const))('%s', (name, dir) 
 		expect(new Set(keywords).size).toBe(keywords.length);
 	});
 
-	test('repository.directory ведёт в каталог пакета', () => {
-		expect(manifest.repository?.directory).toBe(`packages/${dir}`);
+	// npm сверяет адрес с репозиторием, из которого идёт публикация с --provenance, и иначе отказывает.
+	test('repository называет репозиторий канона и каталог пакета', () => {
+		expect(manifest.repository).toStrictEqual({
+			type: 'git',
+			url: 'git+https://github.com/alxwlw/canon.git',
+			directory: `packages/${dir}`,
+		});
 	});
 });

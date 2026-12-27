@@ -49,7 +49,7 @@ test('все пять канонных workflow объявляют permissions �
 	}
 });
 
-describe('stack-check и ci.yml: PR отменяет, push — нет', () => {
+describe('stack-check: PR отменяет, push — нет', () => {
 	test.each(
 		canonEntries
 			.filter((e) => e.dest === `${WORKFLOWS}stack-check.yml`)

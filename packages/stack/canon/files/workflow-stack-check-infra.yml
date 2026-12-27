@@ -17,4 +17,7 @@ jobs:
   check:
     uses: alxwlw/stack/.github/workflows/check.yml@v1
     with:
+      package: '@alxwlw/stack'
+      command: stack
+      config: .stack.jsonc
       install: false

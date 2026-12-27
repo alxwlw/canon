@@ -19,7 +19,7 @@ sync by a small CLI instead of copy-pasted by hand.
 
 A repo adopts the canon once, drifts away from it never (or gets caught doing so in CI).
 
-Terms used here and in the code (profile, group, drift, exception, rollout, …) are defined in [`GLOSSARY.md`](./GLOSSARY.md).
+Terms used here and in the code (profile, group, drift, exception, rollout, …) are defined in [the glossary](https://github.com/alxwlw/stack/blob/main/GLOSSARY.md).
 
 ## Who it's for
 
@@ -35,7 +35,10 @@ for that exact stack.
 
 ## Packages
 
-Released in lockstep — all five always share one version number.
+This repository releases three of them, `@alxwlw/stack`, `@alxwlw/oxlint-config` and `@alxwlw/tsconfig`, in lockstep:
+they always share one version number. The engine (`@alxwlw/stack-engine`) and `@alxwlw/repo-rules` come from
+[alxwlw/stack](https://github.com/alxwlw/stack), with a version row of their own. The canon holds them at an exact
+version, so a fix of the engine reaches a consumer through two releases: one of the engine, then one of the canon.
 
 | Package                 | What it ships                                                                                                                                                                                                                          |
 | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -48,7 +51,7 @@ Released in lockstep — all five always share one version number.
 `@alxwlw/oxlint-config` and `@alxwlw/tsconfig` also work standalone — see each package's own README.
 `@alxwlw/stack` is what wires all of it into a repo and keeps it there.
 
-To make a canon of your own, read [Your own canon](docs/canon-author.md).
+To make a canon of your own, read [Your own canon](https://github.com/alxwlw/stack/blob/main/docs/canon-author.md).
 
 ## Quick start
 
@@ -389,7 +392,7 @@ usage or configuration error (the `peers` group is off, the file is missing, alr
 
 `stack repo-rules <arguments>` runs the repo-rules of this `@alxwlw/stack` version: everything after
 `repo-rules` goes to it unchanged, so a repo does not declare `@alxwlw/repo-rules` in its manifests to
-use it. The rules are the same version as `@alxwlw/stack`, even when the repo has an older copy of its
+use it. The rules are the version that this `@alxwlw/stack` pins, even when the repo has another copy of its
 own. `repo-rules` has to be the first argument; the directory is set by its own `-C <dir>`, and the
 `--repo` flag of stack does not apply to it. Examples: `stack repo-rules baseline --init`,
 `stack repo-rules baseline --allow-grow`. Exit codes are those of repo-rules: `0`, `1`, `2`.
@@ -442,23 +445,29 @@ files:
   Repository: Checks, Commit statuses, Contents, Issues, Pull requests, Workflows read and write; Administration,
   Metadata read; Organization: Members read). There is no PAT fallback since 1.19.0: without the App secrets the run fails. A fine-grained PAT has no Checks permission, so auto-merge never worked under one, and a PAT in Actions secrets is the owner's account in every workflow that can read them. The reusable workflow still declares the unused `token` secret, so a caller from an older canon that still passes a PAT through it stays valid until its sync-PR. The workflow sets `RENOVATE_IGNORE_PR_AUTHOR` and `RENOVATE_GIT_IGNORED_AUTHORS` (Renovate's default commit author), so PRs opened under the old PAT stay managed and their branches don't read as edited by someone else.
 - `renovate.json5` (seeded once, yours to edit) extends `config:recommended`, the canon preset
-  `github>alxwlw/stack//renovate/canon.json5#v1` and the automerge preset
-  `github>alxwlw/stack//renovate/automerge.json5#v1` (see Automerge below). It isn't seeded when the repo already has a
+  `github>alxwlw/canon//renovate/canon.json5#v1` and the automerge preset
+  `github>alxwlw/canon//renovate/automerge.json5#v1` (see Automerge below). It isn't seeded when the repo already has a
   Renovate config under any name Renovate looks for (`renovate.json`, `.github/renovate.json5`, …).
 
 The preset turns Renovate off for everything `stack sync` moves: `@alxwlw/*` packages and
-`alxwlw/stack/...` workflow/action refs, the canon's catalogs (`dev`, and `libs` for repos with that
+`alxwlw/stack/...` workflow/action refs, the references to the presets of `alxwlw/canon`, the canon's catalogs (`dev`, and `libs` for repos with that
 group), `packageManager`, `engines`, the `.prototools` pins and their copies: the `node` and `oven/bun` images
 of Dockerfiles and the `node-version`, `bun-version` and `proto-version` inputs of workflow steps. It also switches off
 the tag of the `mcr.microsoft.com/playwright` image (it follows `@playwright/test` of catalog `dev`) and the `version`
 input of `astral-sh/setup-uv` and `foundry-rs/foundry-toolchain`; the actions themselves stay with Renovate. Without it the bot and the rollout would fight: Renovate bumps a pin, the next `stack sync` reverts it. The preset
 is read from the floating `v1` tag, so a release updates it everywhere without a PR: the update arrives once the
-release moves the `v1` tag, and until then `#v1` and `@v1` still point at the previous release.
+release moves the `v1` tag of `alxwlw/canon`, and until then `#v1` still points at the previous release. The `@v1`
+references are a different tag: it belongs to `alxwlw/stack` and follows the releases there.
 
 Vulnerabilities come from osv.dev (`osvVulnerabilityAlerts`), so the App needs no Dependabot alerts permission. The
 option is experimental, and compared with Dependabot alerts the repository loses advisories for GitHub Actions (osv.dev
 has no ecosystem for them). What the preset switches off stays off for vulnerability fixes too: those versions move
 with a canon release.
+
+The presets used to live in `alxwlw/stack`, at `github>alxwlw/stack//renovate/canon.json5#v1`,
+`github>alxwlw/stack//renovate/automerge.json5#v1` and `github>alxwlw/stack//renovate/night.json5#v1`. `sync` rewrites
+these addresses to `alxwlw/canon` by itself; until it has, `check` reports each of them as a finding. An address written
+in any other form, without a tag or with another one, is changed by hand.
 
 One rule is not a switch-off: npm versions younger than a day are not proposed (`minimumReleaseAge: '1 day'`), except
 vulnerability fixes, which skip the wait. In a repo that sets `minimumReleaseAge` itself pnpm still refuses a fixed
@@ -516,10 +525,10 @@ An exception whose `file` is the path of the config found (with a `reason`) hold
 
 Upgrading an existing consumer: on the first `stack/v<version>` PR after the move to Renovate, `check` goes red
 on `renovate-preset` if the repo already has its own Renovate config without the preset (add
-`github>alxwlw/stack//renovate/canon.json5#v1` to its `extends`), and on `dependabot-config` if
+`github>alxwlw/canon//renovate/canon.json5#v1` to its `extends`), and on `dependabot-config` if
 `.github/dependabot.yml` (or `.yaml`) exists (move its rules into the Renovate config and delete the file).
 The seeded `renovate.json5` is never overwritten, so a repo that already has it gets the automerge preset only
-when you add `github>alxwlw/stack//renovate/automerge.json5#v1` to its `extends` by hand; the daily schedule
+when you add `github>alxwlw/canon//renovate/automerge.json5#v1` to its `extends` by hand; the daily schedule
 arrives with the canon workflow.
 
 Upgrading to the release that checks pin copies: the first `stack/v<version>` PR rewrites the Dockerfiles and
@@ -565,8 +574,8 @@ An optional second preset lets Renovate merge the safe updates itself. Add it af
 ```json5
 extends: [
   'config:recommended',
-  'github>alxwlw/stack//renovate/canon.json5#v1',
-  'github>alxwlw/stack//renovate/automerge.json5#v1',
+  'github>alxwlw/canon//renovate/canon.json5#v1',
+  'github>alxwlw/canon//renovate/automerge.json5#v1',
 ],
 ```
 
@@ -595,7 +604,7 @@ its checks are green. The reason is in Renovate's source: the vulnerability rule
 
 ### Night window
 
-An optional third preset, `github>alxwlw/stack//renovate/night.json5#v1`, sets `schedule: ['before 7am']` in
+An optional third preset, `github>alxwlw/canon//renovate/night.json5#v1`, sets `schedule: ['before 7am']` in
 `Europe/Warsaw` and `updateNotScheduled: false`: Renovate creates and rebases branches only at night, so the CI wave of
 its PRs lands on idle runners. A branch that gets a conflict during the day waits for the night; the checkbox in its PR
 rebases it on the next run.
@@ -744,7 +753,7 @@ for one file, one with `rule` and one without, both hold what they cover; the fi
 
 Not every `check` finding is suppressible this way: a `package.json#engines.node` range that the
 canon's node pin doesn't satisfy, a Renovate config whose `extends` lacks
-`github>alxwlw/stack//renovate/canon.json5#v1` (or no Renovate config at all), a former preset address in that config
+`github>alxwlw/canon//renovate/canon.json5#v1` (or no Renovate config at all), a former preset address in that config
 (`sync` replaces it), and a
 `.github/dependabot.yml` (or `.yaml`) — these always block; there's no exception shape for any of them. `check` prints every exception it actually
 suppressed as a warning, and fails on one that no longer suppresses anything — the canon moved on
@@ -793,8 +802,8 @@ of the canon; new entries stay findings for the PR's CI.
 ## Repo rules
 
 The opt-in `repo-rules` group makes `stack check` run the `check` and `diff` commands of
-`@alxwlw/repo-rules` in process and turn their result into findings. The rules are those of this
-`@alxwlw/stack` version, so the package does not have to be in the repo's manifests, and an older copy
+`@alxwlw/repo-rules` in process and turn their result into findings. The rules are those that this
+`@alxwlw/stack` version pins, so the package does not have to be in the repo's manifests, and an older copy
 of repo-rules that the repo declares itself is not used by the group. Without the group nothing
 changes: repo-rules is not called.
 
@@ -805,7 +814,7 @@ git add <the file it wrote>
 ```
 
 The file it writes is the repo-rules baseline file, described in
-[`packages/repo-rules/README.md`](packages/repo-rules/README.md). Without it every violation of the
+[the README of `@alxwlw/repo-rules`](https://github.com/alxwlw/stack/blob/main/packages/repo-rules/README.md). Without it every violation of the
 current rules is a finding. Three findings come out of the group:
 
 | Code                        | When                                                                                                                                             |
@@ -824,7 +833,7 @@ without `--base`, the part is skipped with a note on stderr; a note never change
 
 The group checks the whole git repository that holds the `--repo` directory, and the paths in findings
 are relative to the git root. For the rules themselves see
-[`packages/repo-rules/README.md`](packages/repo-rules/README.md).
+[the README of `@alxwlw/repo-rules`](https://github.com/alxwlw/stack/blob/main/packages/repo-rules/README.md).
 
 In a pull request job the reusable `check.yml` fetches the history this part needs; see
 [History in pull requests](#history-in-pull-requests).
@@ -884,7 +893,8 @@ The version of a tool comes from one of three places:
 - yamllint: the exact version `YAMLLINT_VERSION` in `packages/engine/src/guardrails-yamllint.ts`, with its
   dependencies pinned beside it (`PYYAML_VERSION`, `PATHSPEC_VERSION`), run through the uv of the repo's
   `.prototools` pin (`uv tool run`); the Python interpreter is not pinned. The first run downloads the package
-  from PyPI; with no network and an empty cache the tool is `guardrails-unavailable`.
+  from PyPI; with no network and an empty cache the tool is `guardrails-unavailable`. The engine's sources are in
+  alxwlw/stack.
 
 The binary of a proto tool, and uv, comes from the variable `ACTIONLINT_BIN`, `SHELLCHECK_BIN`, `GITLEAKS_BIN`,
 `HADOLINT_BIN` or `UV_BIN` when it is set and not empty,
@@ -981,7 +991,8 @@ uv tool run -q --from yamllint==<version> --with pyyaml==<version> --with pathsp
 For yamllint and markdownlint-cli2 use the version of the note `guardrails <tool> <version>` of the run you want
 to reproduce; the README holds no version. The two `--with` versions are not in the note: take `PYYAML_VERSION`
 and `PATHSPEC_VERSION` from `guardrails-yamllint.ts` at the `stack` version of that run: from `packages/engine/src/`
-after the engine split, from `packages/stack/src/` up to 1.19.0.
+after the engine split, from `packages/stack/src/` up to 1.19.0. The file is in alxwlw/stack. For a release made from
+alxwlw/canon, look there at the engine version that its `@alxwlw/stack` pins.
 markdownlint-cli2 is run with `npx markdownlint-cli2@<version>` in the repository, with `fix` off in its config. These
 commands read the working tree, not the copy of the tracked files: untracked and ignored files are read too.
 
@@ -1264,7 +1275,7 @@ With the `guardrails` group, `stack check` takes the binaries from these variabl
 
 `check.yml`, `sync.yml` and `renovate-post-sync.yml` serve any canon package built on the engine. These inputs
 name it, and their defaults are
-the values of `@alxwlw/stack`. How to create and release such a canon: [Your own canon](docs/canon-author.md).
+the values of `@alxwlw/stack`. How to create and release such a canon: [Your own canon](https://github.com/alxwlw/stack/blob/main/docs/canon-author.md).
 
 | Input            | Workflow                                          | Default         | What it is                                                                                                                                                        |
 | ---------------- | ------------------------------------------------- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -1517,10 +1528,11 @@ double scan, not a conflict.
 
 ## Releases
 
-All five packages share one semver version, tagged `vX.Y.Z`. What changed is in each package's
-`CHANGELOG.md`, from the first release after 1.22.0. Publishing runs through npm's trusted
-publishing (OIDC from GitHub Actions — no long-lived npm token in CI), and a floating `v1` tag tracks
-the latest `v1.x.y` for consumers pinning a major:
+The three packages of this repository share one semver version, tagged `vX.Y.Z`. What changed is in each package's
+`CHANGELOG.md`, from the first release after 1.22.0. The engine and `@alxwlw/repo-rules` are released from
+`alxwlw/stack`, with versions of their own. Publishing runs through npm's trusted publishing (OIDC from GitHub Actions —
+no long-lived npm token in CI), and a floating `v1` tag of this repository moves the Renovate presets for consumers
+(`#v1`); the workflows and actions they call at `@v1` live in `alxwlw/stack`. A consumer pins a major of the package:
 
 ```jsonc
 // package.json
@@ -1537,7 +1549,8 @@ Step by step: [docs/release.md](docs/release.md).
 
 Renovate runs on this repo too (`.github/workflows/renovate-self.yml`, every day at 06:00 UTC, needs the same App
 secrets). Unlike a consumer it does not extend the canon preset — moving the
-canon's pins is its job. One version lives in several places here: the canon
+canon's pins is its job. The engine and `@alxwlw/repo-rules` move together in one PR, the `engine` group, a day after
+their release: a patch of it merges by itself once the checks are green, a minor waits for a person. One version lives in several places here: the canon
 (`packages/stack/canon/files/prototools`, `canon/catalogs.json`) and this repo's own toolchain
 (`.prototools`, `pnpm-workspace.yaml`, `package.json#packageManager`). Renovate moves each dependency in both
 places at once, because the dogfood tests fail when the root and the canon disagree: minor and patch bumps land in the `canon pins` PR, major bumps in their own `major-canon-pins` PR.
@@ -1549,7 +1562,7 @@ below carries the new pins out.
 Vulnerabilities come from osv.dev here too (`osvVulnerabilityAlerts`). The canon preset switches the canon's catalogs off
 in consumers, so a fix for a pinned version starts in this repo: Renovate opens a `[SECURITY]` PR per package, outside
 the `canon pins` group and without the release-age wait, and a patch fix is merged like any other patch. Consumers get
-it with the next release. Renovate checks npm and PyPI versions this way, not the tools taken from GitHub releases
+it with the next release. Renovate checks npm versions this way, not the tools taken from GitHub releases
 (actionlint, shellcheck, gitleaks, hadolint).
 
 ### Rollout to consumers
@@ -1599,13 +1612,6 @@ whether it needs dependencies. A failing `proto install`, install, dedupe or hoo
 `package.json`, fails the job: no commit and no PR, rather than a PR without the finishing. Without
 the script the command only runs `proto install`, the install and the dedupe; without a `package.json` it does
 nothing of that.
-
-## Docs
-
-The pages of [alxwlw.com/docs/stack](https://alxwlw.com/docs/stack) are built from this README and the other documents
-that `push.paths` of [`site-docs.yml`](.github/workflows/site-docs.yml) lists. A push to `main` that changes one of
-them rebuilds the site. A pull request that can change the pages (it changes a Markdown file or an image, or deletes
-a file) first builds the site with its documents, and a broken link fails the check.
 
 ## License
 

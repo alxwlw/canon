@@ -22,6 +22,13 @@ export const ENGINE_PACKAGE: string = dirname(
 	Bun.resolveSync('@alxwlw/stack-engine/package.json', OWNER_PACKAGE),
 );
 
+// Точные версии из dependencies пакета канона: движок и repo-rules выходят своими релизами, не версией канона.
+export const OWNER_DEPS: Record<'@alxwlw/stack-engine' | '@alxwlw/repo-rules', string> = (
+	JSON.parse(readFileSync(join(OWNER_PACKAGE, 'package.json'), 'utf8')) as {
+		dependencies: typeof OWNER_DEPS;
+	}
+).dependencies;
+
 // Канон владельца под конфигурацию потребителя: чтение пакета и чистый выбор canonFor.
 export function loadCanon(cfg: StackConfig): Canon {
 	return canonFor(readCanonSource(OWNER_CANON), cfg);
