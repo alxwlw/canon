@@ -805,7 +805,7 @@ git add <the file it wrote>
 ```
 
 The file it writes is the repo-rules baseline file, described in
-[`packages/repo-rules/README.md`](https://github.com/alxwlw/stack/blob/main/packages/repo-rules/README.md). Without it every violation of the
+[the README of `@alxwlw/repo-rules`](https://github.com/alxwlw/stack/blob/main/packages/repo-rules/README.md). Without it every violation of the
 current rules is a finding. Three findings come out of the group:
 
 | Code                        | When                                                                                                                                             |
@@ -824,7 +824,7 @@ without `--base`, the part is skipped with a note on stderr; a note never change
 
 The group checks the whole git repository that holds the `--repo` directory, and the paths in findings
 are relative to the git root. For the rules themselves see
-[`packages/repo-rules/README.md`](https://github.com/alxwlw/stack/blob/main/packages/repo-rules/README.md).
+[the README of `@alxwlw/repo-rules`](https://github.com/alxwlw/stack/blob/main/packages/repo-rules/README.md).
 
 In a pull request job the reusable `check.yml` fetches the history this part needs; see
 [History in pull requests](#history-in-pull-requests).

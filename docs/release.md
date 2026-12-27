@@ -225,7 +225,7 @@ the template of a canon repository (`packages/engine/template/`),
 `check.yml`, `gates.yml`, `sync.yml` and `renovate-post-sync.yml`, the Renovate seed, the root `renovate.json5`, the comments and rule descriptions of
 the presets in `renovate/`, [the guide for canon authors](https://github.com/alxwlw/stack/blob/main/docs/canon-author.md),
 the tests that pin the literal (and the preset constant of the engine's testkit, in the engine's repository), the
-README, `GLOSSARY.md` and this file. Move the literal and the tag in the same release.
+README, the glossary and this file. Move the literal and the tag in the same release.
 
 ## After a release
 
