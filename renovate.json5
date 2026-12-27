@@ -124,8 +124,8 @@
 			matchPackageNames: ['@alxwlw/stack-engine', '@alxwlw/repo-rules'],
 			groupName: 'engine',
 			separateMajorMinor: false,
-			// Пресет automerge держит devDependencies 3 дня, прочие зависимости — 1: без общей выдержки ветка несла бы
-			// только часть мест движка.
+			// Выдержка minor в пресете automerge есть только у devDependencies (3 дня), прочие зависимости держит 1 день
+			// верхнего уровня этого файла: без общей выдержки ветка несла бы только часть мест движка.
 			minimumReleaseAge: '1 day',
 		},
 		// Связки — packages/stack/canon/bundles.json: groupName правила — 'bundle <имя записи>', matchPackageNames — её match; сверяет tests/renovate-self.test.ts.
