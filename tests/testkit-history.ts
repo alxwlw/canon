@@ -1,9 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { runStep } from '@alxwlw/stack-engine/internal/testkit-step.ts';
 import { parse as parseYaml } from 'yaml';
-
-import { runStep } from '../packages/engine/src/testkit-step.ts';
 
 // Шаг history из check.yml, запущенный в корне checkout потребителя. config — значение входа config.
 export function historyStep(

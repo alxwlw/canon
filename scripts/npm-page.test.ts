@@ -4,9 +4,8 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { releasePackages } from '@alxwlw/stack-engine/internal/release.ts';
 import { describe, expect, test } from 'bun:test';
-
-import { releasePackages } from '../packages/engine/src/release.ts';
 
 const ROOT = join(import.meta.dir, '..');
 const PUBLISHED = releasePackages(ROOT).filter((p) => p.published);

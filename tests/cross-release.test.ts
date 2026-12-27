@@ -5,16 +5,16 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { describe, expect, test } from 'bun:test';
-import { parseAllDocuments } from 'yaml';
-
 import {
 	checkTag,
 	DEP_FIELDS,
 	releasePackages,
 	setVersion,
 	WAIT_BUDGET,
-} from '../packages/engine/src/release.ts';
+} from '@alxwlw/stack-engine/internal/release.ts';
+import { describe, expect, test } from 'bun:test';
+import { parseAllDocuments } from 'yaml';
+
 import { OWNER_PACKAGE, OWNER_SOURCE } from '../packages/stack/src/testkit-owner.ts';
 import { PROFILES } from './testkit-profiles.ts';
 

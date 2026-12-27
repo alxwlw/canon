@@ -6,24 +6,31 @@ import { isOwnPackage } from '@alxwlw/stack-engine/internal/own-packages.ts';
 import { served } from '@alxwlw/stack-engine/internal/testkit.ts';
 import { expect, test } from 'bun:test';
 
-import { loadCanon, OWNER_CANON, OWNER_SOURCE } from './testkit-owner.ts';
+import { loadCanon, OWNER_CANON, OWNER_DEPS, OWNER_SOURCE } from './testkit-owner.ts';
 
-test('настоящий канон: repo-rules среди своих пакетов, все они в версии stack', () => {
+test('настоящий канон: три пакета канона в версии stack, движок и repo-rules — в версии из dependencies', () => {
+	const v = OWNER_SOURCE.manifest.version;
 	const own = loadCanon({ profile: 'node', with: [], exceptions: [] }).ownPackages;
-	expect(own.map((p) => p.name)).toContain('@alxwlw/repo-rules');
-	expect([...new Set(own.map((p) => p.version))]).toStrictEqual([OWNER_SOURCE.manifest.version]);
+	expect(Object.fromEntries(own.map((p) => [p.name, p.version]))).toStrictEqual({
+		'@alxwlw/stack': v,
+		'@alxwlw/oxlint-config': v,
+		'@alxwlw/tsconfig': v,
+		'@alxwlw/stack-engine': OWNER_DEPS['@alxwlw/stack-engine'],
+		'@alxwlw/repo-rules': OWNER_DEPS['@alxwlw/repo-rules'],
+	});
 });
 
-test('настоящий канон: движок и repo-rules — свои пакеты версией манифеста, их ждёт sync-pr', () => {
-	const v = OWNER_SOURCE.manifest.version;
+test('настоящий канон: движок и repo-rules — свои пакеты версией из dependencies, их ждёт sync-pr', () => {
+	const engine = OWNER_DEPS['@alxwlw/stack-engine'];
+	const rules = OWNER_DEPS['@alxwlw/repo-rules'];
 	const own = loadCanon({ profile: 'node', with: [], exceptions: [] }).ownPackages;
 	expect(
 		own.filter((p) => p.name === '@alxwlw/stack-engine' || p.name === '@alxwlw/repo-rules'),
 	).toStrictEqual([
-		{ name: '@alxwlw/repo-rules', version: v },
-		{ name: '@alxwlw/stack-engine', version: v },
+		{ name: '@alxwlw/repo-rules', version: rules },
+		{ name: '@alxwlw/stack-engine', version: engine },
 	]);
-	expect(served(OWNER_SOURCE)).toContain(`served @alxwlw/stack-engine@${v}`);
+	expect(served(OWNER_SOURCE)).toContain(`served @alxwlw/stack-engine@${engine}`);
 });
 
 test('OWNER_SOURCE.manifest.version — version из packages/stack/package.json', () => {

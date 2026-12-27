@@ -48,7 +48,7 @@ Released in lockstep — all five always share one version number.
 `@alxwlw/oxlint-config` and `@alxwlw/tsconfig` also work standalone — see each package's own README.
 `@alxwlw/stack` is what wires all of it into a repo and keeps it there.
 
-To make a canon of your own, read [Your own canon](docs/canon-author.md).
+To make a canon of your own, read [Your own canon](https://github.com/alxwlw/stack/blob/main/docs/canon-author.md).
 
 ## Quick start
 
@@ -805,7 +805,7 @@ git add <the file it wrote>
 ```
 
 The file it writes is the repo-rules baseline file, described in
-[`packages/repo-rules/README.md`](packages/repo-rules/README.md). Without it every violation of the
+[`packages/repo-rules/README.md`](https://github.com/alxwlw/stack/blob/main/packages/repo-rules/README.md). Without it every violation of the
 current rules is a finding. Three findings come out of the group:
 
 | Code                        | When                                                                                                                                             |
@@ -824,7 +824,7 @@ without `--base`, the part is skipped with a note on stderr; a note never change
 
 The group checks the whole git repository that holds the `--repo` directory, and the paths in findings
 are relative to the git root. For the rules themselves see
-[`packages/repo-rules/README.md`](packages/repo-rules/README.md).
+[`packages/repo-rules/README.md`](https://github.com/alxwlw/stack/blob/main/packages/repo-rules/README.md).
 
 In a pull request job the reusable `check.yml` fetches the history this part needs; see
 [History in pull requests](#history-in-pull-requests).
@@ -1264,7 +1264,7 @@ With the `guardrails` group, `stack check` takes the binaries from these variabl
 
 `check.yml`, `sync.yml` and `renovate-post-sync.yml` serve any canon package built on the engine. These inputs
 name it, and their defaults are
-the values of `@alxwlw/stack`. How to create and release such a canon: [Your own canon](docs/canon-author.md).
+the values of `@alxwlw/stack`. How to create and release such a canon: [Your own canon](https://github.com/alxwlw/stack/blob/main/docs/canon-author.md).
 
 | Input            | Workflow                                          | Default         | What it is                                                                                                                                                        |
 | ---------------- | ------------------------------------------------- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |

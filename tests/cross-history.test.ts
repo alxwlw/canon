@@ -3,9 +3,9 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { git, isolateGitConfig, shallowPrCheckout } from '@alxwlw/stack-engine/internal/testkit.ts';
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 
-import { git, isolateGitConfig, shallowPrCheckout } from '../packages/engine/src/testkit.ts';
 import {
 	checkDir,
 	finding,

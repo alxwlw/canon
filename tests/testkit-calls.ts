@@ -4,10 +4,9 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { ROOT } from '@alxwlw/stack-engine/internal/testkit.ts';
 import { expect } from 'bun:test';
 import { parse as parseYaml } from 'yaml';
-
-import { ROOT } from '../packages/engine/src/testkit.ts';
 
 // Файл reusable, если ключ workflow_call есть в любой из форм `on`: пустой `workflow_call:` (null), `{}`,
 // строка `on: workflow_call`, список `on: [workflow_call]`. Проверка значения на null их теряет.

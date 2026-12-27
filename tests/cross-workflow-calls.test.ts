@@ -1,12 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { syncWorkflow } from '@alxwlw/stack-engine/internal/names.ts';
+import { dispatchRequest } from '@alxwlw/stack-engine/internal/rollout.ts';
+import { ROOT } from '@alxwlw/stack-engine/internal/testkit.ts';
 import { describe, expect, test } from 'bun:test';
 import { parse as parseYaml } from 'yaml';
 
-import { syncWorkflow } from '../packages/engine/src/names.ts';
-import { dispatchRequest } from '../packages/engine/src/rollout.ts';
-import { ROOT } from '../packages/engine/src/testkit.ts';
 import { canonFile, OWNER_SOURCE } from '../packages/stack/src/testkit-owner.ts';
 import {
 	type Call,

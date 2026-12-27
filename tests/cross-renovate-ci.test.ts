@@ -1,11 +1,10 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { fakeBin, repoDir } from '@alxwlw/stack-engine/internal/testkit.ts';
+import { runStep } from '@alxwlw/stack-engine/internal/testkit-step.ts';
 import { describe, expect, test } from 'bun:test';
 import { parse as parseYaml } from 'yaml';
-
-import { fakeBin, repoDir } from '../packages/engine/src/testkit.ts';
-import { runStep } from '../packages/engine/src/testkit-step.ts';
 
 // Пресеты и канон-файл renovate.yml против workflow стека: шаг CI проверяет пресеты канона, канон и стек запускают
 // Renovate по одному расписанию.

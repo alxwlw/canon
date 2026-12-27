@@ -2,9 +2,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { ROOT } from '@alxwlw/stack-engine/internal/testkit.ts';
 import { parse as parseYaml } from 'yaml';
-
-import { ROOT } from '../packages/engine/src/testkit.ts';
 
 export const inputs = (): Record<string, { default?: unknown }> =>
 	(

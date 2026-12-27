@@ -1,11 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { ROOT } from '@alxwlw/stack-engine/internal/testkit.ts';
+import { WORKFLOW_FILE } from '@alxwlw/stack-engine/internal/toolchain-pins.ts';
 import { expect, test } from 'bun:test';
 import { parse as parseYaml } from 'yaml';
 
-import { ROOT } from '../packages/engine/src/testkit.ts';
-import { WORKFLOW_FILE } from '../packages/engine/src/toolchain-pins.ts';
 import { OWNER_SOURCE } from '../packages/stack/src/testkit-owner.ts';
 import { declaresWorkflowCall } from './testkit-calls.ts';
 

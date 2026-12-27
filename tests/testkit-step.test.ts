@@ -1,11 +1,10 @@
 import { readdirSync, readFileSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { fakeBin, repoDir, ROOT } from '@alxwlw/stack-engine/internal/testkit.ts';
+import { runStep, type WorkflowStep } from '@alxwlw/stack-engine/internal/testkit-step.ts';
 import { expect, test } from 'bun:test';
 import { parse as parseYaml } from 'yaml';
-
-import { fakeBin, repoDir, ROOT } from '../packages/engine/src/testkit.ts';
-import { runStep, type WorkflowStep } from '../packages/engine/src/testkit-step.ts';
 
 test.each<[string, WorkflowStep, string[]]>([
 	['без shell:', { run: 'echo hi' }, ['-e', '-c', 'echo hi']],

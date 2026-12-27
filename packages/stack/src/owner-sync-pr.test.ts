@@ -15,7 +15,7 @@ import {
 } from '@alxwlw/stack-engine/internal/testkit.ts';
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 
-import { OWNER_SOURCE } from './testkit-owner.ts';
+import { OWNER_DEPS, OWNER_SOURCE } from './testkit-owner.ts';
 import { publishOwner, runOwnerSyncPr } from './testkit-owner-acceptance.ts';
 
 // Тексты sync-PR канона владельца — буквально: их видит потребитель.
@@ -100,9 +100,9 @@ describe('syncPr', () => {
 			{ served: (name) => (name === '@alxwlw/repo-rules' ? 'unlisted' : 'served') },
 		);
 		expect(r.code).toBe(1);
-		expect(r.err.at(-1)).toContain(`@alxwlw/repo-rules@${OWNER_SOURCE.manifest.version}`);
+		expect(r.err.at(-1)).toContain(`@alxwlw/repo-rules@${OWNER_DEPS['@alxwlw/repo-rules']}`);
 		expect(r.journal.every((l) => l.startsWith('served '))).toBe(true);
-		expect(r.journal).toContain(`served @alxwlw/repo-rules@${OWNER_SOURCE.manifest.version}`);
+		expect(r.journal).toContain(`served @alxwlw/repo-rules@${OWNER_DEPS['@alxwlw/repo-rules']}`);
 	});
 
 	test('удержанные sync строки — в stderr, не в stdout', async () => {

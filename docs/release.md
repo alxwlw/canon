@@ -223,7 +223,7 @@ A new major gets its own floating tag (`v2`) and a new literal wherever `v1` is 
 with `git grep -n '@v1\|#v1'`: the Renovate preset in `packages/stack/canon/settings.json` (`rules.renovate-preset.preset`), the canon workflow files,
 the template of a canon repository (`packages/engine/template/`),
 `check.yml`, `gates.yml`, `sync.yml` and `renovate-post-sync.yml`, the Renovate seed, the root `renovate.json5`, the comments and rule descriptions of
-the presets in `renovate/`, `docs/canon-author.md`, the tests that pin the literal (and `TEST_RENOVATE_PRESET` in
+the presets in `renovate/`, [`canon-author.md`](https://github.com/alxwlw/stack/blob/main/docs/canon-author.md), the tests that pin the literal (and `TEST_RENOVATE_PRESET` in
 `packages/engine/src/testkit-sources.ts`), the README, `GLOSSARY.md` and this file. Move the literal and the tag
 in the same release.
 
