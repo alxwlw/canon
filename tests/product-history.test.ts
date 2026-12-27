@@ -21,11 +21,12 @@ import {
 	violations,
 } from '../packages/stack/src/testkit-owner-acceptance.ts';
 import { historyStep, historyStep as step } from './testkit-history.ts';
+import { describeProduct } from './testkit-product.ts';
 
 // Канон владельца против reusable check.yml: шаг history догружает историю, без которой check группы repo-rules и
 // gitleaks группы guardrails не видят диффа PR.
 
-describe('check с группой repo-rules на настоящем repo-rules', () => {
+describeProduct('check с группой repo-rules на настоящем repo-rules', () => {
 	let restore: () => void;
 	beforeAll(() => {
 		restore = isolateGitConfig();
@@ -97,7 +98,7 @@ describe('check с группой repo-rules на настоящем repo-rules'
 	});
 });
 
-describe('check с группой guardrails: gitleaks на настоящих инструментах', () => {
+describeProduct('check с группой guardrails: gitleaks на настоящих инструментах', () => {
 	let restore: () => void;
 	let tools: Record<string, string>;
 	beforeAll(() => {
