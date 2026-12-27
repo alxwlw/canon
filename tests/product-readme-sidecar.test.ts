@@ -8,7 +8,7 @@ import { parse as parseYaml } from 'yaml';
 import { describeProduct, productDir, readProduct } from './testkit-product.ts';
 
 // Раздел «Service containers» README — то, по чему потребитель пишет свой вызов action sidecar: таблица входов и
-// пример сверяются с самим action.yml, цитаты таблицы «What you see» — с текстами lib.mjs и main.mjs продукта.
+// пример сверяются с манифестом action в alxwlw/stack, цитаты таблицы «What you see» — с текстами из его кода.
 
 type Action = {
 	inputs: Record<string, { required: boolean; default?: string }>;

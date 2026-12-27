@@ -30,8 +30,8 @@ test('cli.mjs — вход в три строки: shebang node, импорт st
 });
 
 // Строка 5 приёмки: сквозных запусков cli.mjs мало и они в двух файлах; остальное идёт в процессе. Тесты движка
-// запускают процесс входом acme (его считает сторож source-guards.test.ts в alxwlw/stack), здесь — запуски входа
-// владельца. Сверки в tests/ не запускают его вовсе, так что предел — общий.
+// запускают процесс входом acme (его считает сторож alxwlw/stack:packages/engine/src/source-guards.test.ts),
+// здесь — запуски входа владельца. Сверки в tests/ не запускают его вовсе, так что предел — общий.
 test('сквозных запусков cli.mjs — не больше пятнадцати, в двух файлах', () => {
 	const files = [...new Bun.Glob('*.test.ts').scanSync(import.meta.dir)].filter(
 		(f) => f !== 'owner-guards.test.ts',
@@ -50,7 +50,7 @@ test('сквозных запусков cli.mjs — не больше пятна
 });
 
 // Тесты и помощники канона зовут repo-rules через inProcessRepoRules; то же для движка держит сторож
-// repo-rules-port.test.ts в alxwlw/stack. Динамический импорт читает экспорты пакета и сюда не входит.
+// alxwlw/stack:tests/repo-rules-port.test.ts. Динамический импорт читает экспорты пакета и сюда не входит.
 test('тесты не импортируют main repo-rules: он зовётся через inProcessRepoRules', () => {
 	const files = [...new Bun.Glob('*.ts').scanSync(import.meta.dir)].toSorted();
 	expect(files).toContain('testkit-owner.ts');
