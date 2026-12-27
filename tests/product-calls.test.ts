@@ -256,9 +256,10 @@ describeProduct('права и группы вызываемых reusable про
 		(_name, call) => {
 			// Без потолка (нет ни прав джоба, ни верхних) тест не проверяет ничего.
 			expect(call.ceiling).not.toBeUndefined();
-			for (const request of permissionRequests(call.callee)) {
-				expect(excess(call.ceiling, request)).toEqual([]);
-			}
+			const requests = permissionRequests(call.callee);
+			// Пустой список сравнивать не с чем: проверка прошла бы вхолостую.
+			expect(requests.length).toBeGreaterThan(0);
+			for (const request of requests) expect(excess(call.ceiling, request)).toEqual([]);
 		},
 	);
 

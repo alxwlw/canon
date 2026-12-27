@@ -521,7 +521,7 @@ test('приёмка 7: check сообщает засев без подключ�
 	expect(red.err).toContain(`canon-not-extended: .gitleaks.toml — ${M2}`);
 	expect(red.err).toContain('1 finding(s). stack sync does not fix these — fix them by hand');
 
-	// jsonc-parser, не JSON.parse: .stack.jsonc — JSONC, как в cli.test.ts.
+	// jsonc-parser, не JSON.parse: .stack.jsonc — JSONC, как в alxwlw/stack:packages/engine/src/cli.test.ts.
 	const cfg = parseJsonc(readFileSync(join(dir, '.stack.jsonc'), 'utf8')) as Record<
 		string,
 		unknown

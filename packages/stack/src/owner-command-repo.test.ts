@@ -9,7 +9,7 @@ import { initRepo, runOwnerStack, syncDir } from './testkit-owner-acceptance.ts'
 
 // Команды на каталоге канона владельца: то, чего у «acme» нет — init и sync на его файлах, правило
 // dependabot-config и подсказки по его числам, устаревшая группа renovate, группы peers и libs.
-// Прочие случаи — command-repo.test.ts.
+// Прочие случаи — alxwlw/stack:packages/engine/src/command-repo.test.ts.
 test('check до sync — код 1, после sync — код 0', async () => {
 	const dir = repoDir(BARE);
 	initRepo(dir);

@@ -108,8 +108,8 @@ export function ownWorkflows(): Map<string, string> {
 export const ownCalls = (): Call[] => [...ownWorkflows()].flatMap(([p, text]) => callsOf(p, text));
 
 // Разобранный reusable workflow продукта по имени файла.
-export const productWorkflow = (name: string): Workflow =>
-	parseYaml(readProduct(`${WORKFLOWS}${name}`)) as Workflow;
+export const productWorkflow = (name: string, env?: Record<string, string | undefined>): Workflow =>
+	parseYaml(readProduct(`${WORKFLOWS}${name}`, env)) as Workflow;
 
 function workflowCallOf(on: Workflow['on']): Partial<Contract> | null {
 	return on != null && typeof on === 'object' && !Array.isArray(on)
@@ -197,8 +197,11 @@ export function excess(ceiling: Perms, request: Perms): string[] {
 }
 
 // Запросы вызываемого: верхние permissions и permissions каждого джоба.
-export function permissionRequests(callee: string): Perms[] {
-	const wf = productWorkflow(callee);
+export function permissionRequests(
+	callee: string,
+	env?: Record<string, string | undefined>,
+): Perms[] {
+	const wf = productWorkflow(callee, env);
 	return [wf.permissions, ...Object.values(wf.jobs ?? {}).map((j) => j.permissions)].filter(
 		(p) => p !== undefined,
 	);
