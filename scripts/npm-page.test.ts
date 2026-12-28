@@ -26,6 +26,12 @@ test('страница @alxwlw/stack ведёт в руководство это
 	);
 });
 
+test('страница @alxwlw/stack ведёт на страницы canon сайта', () => {
+	expect(readFileSync(join(ROOT, 'packages', 'stack', 'README.md'), 'utf8')).toContain(
+		'[Site](https://alxwlw.com/docs/canon)',
+	);
+});
+
 describe.each(PUBLISHED.map((p) => [p.name, p.dir] as const))('%s', (name, dir) => {
 	const path = (file: string) => join(ROOT, 'packages', dir, file);
 	const manifest = JSON.parse(readFileSync(path('package.json'), 'utf8')) as Manifest;

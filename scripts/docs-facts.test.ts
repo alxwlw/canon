@@ -25,6 +25,11 @@ function section(text: string, heading: string): string {
 
 const paragraphs = (text: string): string[] => text.split(/\n\s*\n/);
 
+// Сайт берёт заголовок страницы продукта из H1: `# stack` назвал бы её так же, как страницу движка.
+test('README начинается с имени продукта сайта canon', () => {
+	expect(README.split('\n')[0]).toBe('# canon');
+});
+
 test('пакетов репозитория три, и документы не называют пять', () => {
 	expect(releasePackages(ROOT)).toHaveLength(3);
 	for (const text of [README, RELEASE]) {
@@ -99,13 +104,17 @@ test('новый мажор: то же выключение рассылки и 
 type SiteDocs = {
 	on: unknown;
 	env?: unknown;
+	permissions?: unknown;
+	concurrency?: unknown;
 	jobs: Record<
 		string,
 		{
 			if?: string;
 			permissions?: unknown;
 			env?: unknown;
-			steps: { run?: string; env?: Record<string, string> }[];
+			uses?: string;
+			with?: unknown;
+			steps?: { run?: string; env?: Record<string, string> }[];
 		}
 	>;
 };
@@ -121,20 +130,42 @@ test('site-docs.yml: пути — пять файлов, все есть в ре
 		'packages/tsconfig/README.md',
 		'.github/workflows/site-docs.yml',
 	];
-	expect(siteDocs().on).toStrictEqual({ push: { branches: ['main'], paths } });
+	expect(siteDocs().on).toStrictEqual({ pull_request: null, push: { branches: ['main'], paths } });
 	for (const path of paths) expect(existsSync(join(ROOT, path))).toBeTrue();
 });
 
-test('site-docs.yml: rebuild — только в alxwlw/canon и без прав; хук зовётся, без секрета шаг падает', () => {
+// Job целиком: ни secrets, ни лишнего входа; чужой код из PR получает только чтение репозитория.
+test('site-docs.yml: check — только на pull_request, сайт собирается с документами canon без секретов', () => {
+	const { env, permissions, jobs } = siteDocs();
+	expect(env).toBeUndefined();
+	expect(permissions).toStrictEqual({ contents: 'read' });
+	expect(jobs['check']).toStrictEqual({
+		if: "github.event_name == 'pull_request'",
+		uses: 'alxwlw/alxwlw-com/.github/workflows/docs-check.yml@main',
+		with: { product: 'canon' },
+	});
+});
+
+test('site-docs.yml: PR отменяет свой прежний прогон, push в main не отменяется', () => {
+	expect(siteDocs().concurrency).toStrictEqual({
+		group:
+			"${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}",
+		'cancel-in-progress': "${{ github.event_name == 'pull_request' }}",
+	});
+});
+
+test('site-docs.yml: rebuild — только на push в alxwlw/canon и без прав; хук зовётся, без секрета шаг падает', () => {
 	const { env, jobs } = siteDocs();
-	expect(Object.keys(jobs)).toStrictEqual(['rebuild']);
-	expect(jobs['rebuild']?.if).toBe("github.repository == 'alxwlw/canon'");
+	expect(Object.keys(jobs)).toStrictEqual(['check', 'rebuild']);
+	expect(jobs['rebuild']?.if).toBe(
+		"github.event_name == 'push' && github.repository == 'alxwlw/canon'",
+	);
 	expect(jobs['rebuild']?.permissions).toStrictEqual({});
 	// Секрет виден только одному шагу: ни второго шага, ни env у job и у всего workflow.
 	expect(env).toBeUndefined();
 	expect(jobs['rebuild']?.env).toBeUndefined();
 	expect(jobs['rebuild']?.steps).toHaveLength(1);
-	const step = jobs['rebuild']?.steps[0];
+	const step = jobs['rebuild']?.steps?.[0];
 	expect(step?.env).toStrictEqual({ SITE_DEPLOY_HOOK_URL: '${{ secrets.SITE_DEPLOY_HOOK_URL }}' });
 
 	const bin = mkdtempSync(join(tmpdir(), 'site-docs-'));

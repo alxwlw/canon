@@ -1,4 +1,4 @@
-# stack
+# canon
 
 Toolchain canon for a family of repositories: one source of truth for lint/format config,
 `tsconfig` presets, CI workflows, moon task definitions and pinned dependency versions, kept in
@@ -6,7 +6,7 @@ sync by a small CLI instead of copy-pasted by hand.
 
 ## What it is
 
-`stack` is three things:
+The canon is three things:
 
 - a **CLI** (`stack init | sync | check`) that seeds a repo with the canon's files, keeps them in
   sync, and fails CI the moment a repo's copy drifts from the canon;
@@ -1612,6 +1612,13 @@ whether it needs dependencies. A failing `proto install`, install, dedupe or hoo
 `package.json`, fails the job: no commit and no PR, rather than a PR without the finishing. Without
 the script the command only runs `proto install`, the install and the dedupe; without a `package.json` it does
 nothing of that.
+
+## Docs
+
+The pages of [alxwlw.com/docs/canon](https://alxwlw.com/docs/canon) are built from this README and the other documents
+that `push.paths` of [`site-docs.yml`](.github/workflows/site-docs.yml) lists. A push to `main` that changes one of
+them rebuilds the site. A pull request that can change the pages (it changes a Markdown file, an image or that
+workflow, or deletes a file) first builds the site with its documents, and a broken link fails the check.
 
 ## License
 
