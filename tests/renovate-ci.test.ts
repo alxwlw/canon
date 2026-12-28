@@ -111,6 +111,7 @@ test('workflow не задают defaults.run.shell: runStep смотрит то
 		'publish.yml',
 		'renovate-self.yml',
 		'rollout.yml',
+		'site-docs.yml',
 	]);
 	for (const file of files) {
 		const wf = parseYaml(readFileSync(join(dir, file), 'utf8')) as Defaults & {
