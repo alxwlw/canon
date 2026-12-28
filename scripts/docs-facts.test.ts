@@ -98,11 +98,13 @@ test('новый мажор: то же выключение рассылки и 
 
 type SiteDocs = {
 	on: unknown;
+	env?: unknown;
 	jobs: Record<
 		string,
 		{
 			if?: string;
 			permissions?: unknown;
+			env?: unknown;
 			steps: { run?: string; env?: Record<string, string> }[];
 		}
 	>;
@@ -124,10 +126,14 @@ test('site-docs.yml: пути — пять файлов, все есть в ре
 });
 
 test('site-docs.yml: rebuild — только в alxwlw/canon и без прав; хук зовётся, без секрета шаг падает', () => {
-	const { jobs } = siteDocs();
+	const { env, jobs } = siteDocs();
 	expect(Object.keys(jobs)).toStrictEqual(['rebuild']);
 	expect(jobs['rebuild']?.if).toBe("github.repository == 'alxwlw/canon'");
 	expect(jobs['rebuild']?.permissions).toStrictEqual({});
+	// Секрет виден только одному шагу: ни второго шага, ни env у job и у всего workflow.
+	expect(env).toBeUndefined();
+	expect(jobs['rebuild']?.env).toBeUndefined();
+	expect(jobs['rebuild']?.steps).toHaveLength(1);
 	const step = jobs['rebuild']?.steps[0];
 	expect(step?.env).toStrictEqual({ SITE_DEPLOY_HOOK_URL: '${{ secrets.SITE_DEPLOY_HOOK_URL }}' });
 
@@ -151,9 +157,21 @@ test('site-docs.yml: rebuild — только в alxwlw/canon и без прав
 		expect(set.status).toBe(0);
 		expect(set.stdout + set.stderr).not.toContain(url);
 		const args = readFileSync(log, 'utf8').trim().split('\n');
-		expect(args.slice(-2)).toStrictEqual(['POST', url]);
-		expect(args).toContain('--fail');
-		expect(args).not.toContain('--verbose');
+		// Список целиком: любой лишний флаг (-v, --trace-ascii) мог бы напечатать адрес хука.
+		expect(args).toStrictEqual([
+			'--fail',
+			'--silent',
+			'--show-error',
+			'--output',
+			'/dev/null',
+			'--retry',
+			'3',
+			'--max-time',
+			'30',
+			'--request',
+			'POST',
+			url,
+		]);
 	} finally {
 		rmSync(bin, { recursive: true, force: true });
 	}

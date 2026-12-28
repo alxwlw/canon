@@ -1,8 +1,8 @@
 # A push to main that touches the documents of the product calls the Deploy Hook of the site, and the site is rebuilt.
 # The list push.paths names the documents of this repository for the product `canon` of the site and this workflow
 # itself: a document missing from the list would not rebuild the site. There is no check of pull requests here yet: the
-# site does not know the product `canon`, and its check of documents exits 1 for an unknown product. The check job comes in
-# a later pull request.
+# site does not know the product `canon`, and its check of documents exits 1 for an unknown product. The check job
+# comes in a later pull request.
 name: site docs
 on:
   push:
@@ -13,7 +13,8 @@ on:
       - 'packages/oxlint-config/README.md'
       - 'packages/tsconfig/README.md'
       - '.github/workflows/site-docs.yml'
-# The token is not used: the job takes no rights at all.
+# The ceiling of the workflow, the same as in the other workflows of this repository. The job takes no rights at all:
+# it drops this one with permissions: {}.
 permissions:
   contents: read
 # A push to main is not cancelled: the group with run_id is unique.
