@@ -155,7 +155,9 @@ test('site-docs.yml: rebuild — только в alxwlw/canon и без прав
 		const url = 'https://hook.invalid/deploy';
 		const set = run(url);
 		expect(set.status).toBe(0);
-		expect(set.stdout + set.stderr).not.toContain(url);
+		// Вывод целиком: адрес хука можно напечатать и по частям или в другой кодировке.
+		expect(set.stdout).toBe('the site rebuild is queued\n');
+		expect(set.stderr).toBe('');
 		const args = readFileSync(log, 'utf8').trim().split('\n');
 		// Список целиком: любой лишний флаг (-v, --trace-ascii) мог бы напечатать адрес хука.
 		expect(args).toStrictEqual([

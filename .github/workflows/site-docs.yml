@@ -13,8 +13,8 @@ on:
       - 'packages/oxlint-config/README.md'
       - 'packages/tsconfig/README.md'
       - '.github/workflows/site-docs.yml'
-# The ceiling of the workflow, the same as in the other workflows of this repository. The job takes no rights at all:
-# it drops this one with permissions: {}.
+# The default for a job without its own permissions, as in the other workflows of this repository; the job here takes no
+# rights: permissions: {}.
 permissions:
   contents: read
 # A push to main is not cancelled: the group with run_id is unique.
