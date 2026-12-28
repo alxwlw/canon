@@ -26,6 +26,7 @@ test('сторож видит README, документы и свои workflow', 
 		'.github/workflows/publish.yml',
 		'.github/workflows/renovate-self.yml',
 		'.github/workflows/rollout.yml',
+		'.github/workflows/site-docs.yml',
 	]) {
 		expect(files).toContain(want);
 	}

@@ -1,9 +1,11 @@
 // Утверждения руководства и порядка выпуска, которые переезд из alxwlw/stack мог сделать неправдой: каждое
 // сверяется с файлом репозитория, из которого оно следует.
-import { readFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { releasePackages } from '@alxwlw/stack-engine/internal/release.ts';
+import { runStep } from '@alxwlw/stack-engine/internal/testkit-step.ts';
 import { expect, test } from 'bun:test';
 import JSON5 from 'json5';
 import { parse as parseYaml } from 'yaml';
@@ -92,4 +94,87 @@ test('новый мажор: то же выключение рассылки и 
 	const major = section(RELEASE, '## A new major');
 	expect(major).toContain('gh workflow disable rollout.yml');
 	expect(major).toContain('`rules.renovate-preset.moved`');
+});
+
+type SiteDocs = {
+	on: unknown;
+	env?: unknown;
+	jobs: Record<
+		string,
+		{
+			if?: string;
+			permissions?: unknown;
+			env?: unknown;
+			steps: { run?: string; env?: Record<string, string> }[];
+		}
+	>;
+};
+const siteDocs = (): SiteDocs =>
+	parseYaml(read('.github', 'workflows', 'site-docs.yml')) as SiteDocs;
+
+// Список путей — карта продукта canon на сайте: файл карты вне списка не пересобрал бы сайт.
+test('site-docs.yml: пути — пять файлов, все есть в репозитории', () => {
+	const paths = [
+		'README.md',
+		'docs/release.md',
+		'packages/oxlint-config/README.md',
+		'packages/tsconfig/README.md',
+		'.github/workflows/site-docs.yml',
+	];
+	expect(siteDocs().on).toStrictEqual({ push: { branches: ['main'], paths } });
+	for (const path of paths) expect(existsSync(join(ROOT, path))).toBeTrue();
+});
+
+test('site-docs.yml: rebuild — только в alxwlw/canon и без прав; хук зовётся, без секрета шаг падает', () => {
+	const { env, jobs } = siteDocs();
+	expect(Object.keys(jobs)).toStrictEqual(['rebuild']);
+	expect(jobs['rebuild']?.if).toBe("github.repository == 'alxwlw/canon'");
+	expect(jobs['rebuild']?.permissions).toStrictEqual({});
+	// Секрет виден только одному шагу: ни второго шага, ни env у job и у всего workflow.
+	expect(env).toBeUndefined();
+	expect(jobs['rebuild']?.env).toBeUndefined();
+	expect(jobs['rebuild']?.steps).toHaveLength(1);
+	const step = jobs['rebuild']?.steps[0];
+	expect(step?.env).toStrictEqual({ SITE_DEPLOY_HOOK_URL: '${{ secrets.SITE_DEPLOY_HOOK_URL }}' });
+
+	const bin = mkdtempSync(join(tmpdir(), 'site-docs-'));
+	try {
+		const log = join(bin, 'curl.log');
+		writeFileSync(join(bin, 'curl'), '#!/bin/sh\nprintf \'%s\\n\' "$@" >> "$CURL_LOG"\n');
+		chmodSync(join(bin, 'curl'), 0o755);
+		const run = (url: string) =>
+			runStep(step, {
+				env: { PATH: `${bin}:${process.env['PATH']}`, CURL_LOG: log, SITE_DEPLOY_HOOK_URL: url },
+			});
+
+		const unset = run('');
+		expect(unset.status).toBe(1);
+		expect(unset.stdout).toContain('SITE_DEPLOY_HOOK_URL is not set');
+		expect(existsSync(log)).toBeFalse();
+
+		const url = 'https://hook.invalid/deploy';
+		const set = run(url);
+		expect(set.status).toBe(0);
+		// Вывод целиком: адрес хука можно напечатать и по частям или в другой кодировке.
+		expect(set.stdout).toBe('the site rebuild is queued\n');
+		expect(set.stderr).toBe('');
+		const args = readFileSync(log, 'utf8').trim().split('\n');
+		// Список целиком: любой лишний флаг (-v, --trace-ascii) мог бы напечатать адрес хука.
+		expect(args).toStrictEqual([
+			'--fail',
+			'--silent',
+			'--show-error',
+			'--output',
+			'/dev/null',
+			'--retry',
+			'3',
+			'--max-time',
+			'30',
+			'--request',
+			'POST',
+			url,
+		]);
+	} finally {
+		rmSync(bin, { recursive: true, force: true });
+	}
 });
