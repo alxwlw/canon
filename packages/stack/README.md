@@ -30,7 +30,7 @@ repository has to keep different is held by an exception with its reason.
   new version.
 - [Your own canon](https://github.com/alxwlw/stack/blob/main/docs/canon-author.md): the same tools with your files
   and your command.
-- [Site](https://alxwlw.com/docs/canon): the same documents as pages.
+- [Site](https://alxwlw.com/docs/canon): the canon's README, its release page and the two preset READMEs as pages.
 
 ## Related packages
 

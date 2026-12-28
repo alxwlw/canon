@@ -114,6 +114,7 @@ type SiteDocs = {
 			env?: unknown;
 			uses?: string;
 			with?: unknown;
+			concurrency?: unknown;
 			steps?: { run?: string; env?: Record<string, string> }[];
 		}
 	>;
@@ -147,7 +148,10 @@ test('site-docs.yml: check — только на pull_request, сайт соби
 });
 
 test('site-docs.yml: PR отменяет свой прежний прогон, push в main не отменяется', () => {
-	expect(siteDocs().concurrency).toStrictEqual({
+	const { concurrency, jobs } = siteDocs();
+	// Своя concurrency у job отменяла бы прогоны в обход правила всего workflow.
+	expect(Object.keys(jobs).filter((name) => 'concurrency' in (jobs[name] ?? {}))).toStrictEqual([]);
+	expect(concurrency).toStrictEqual({
 		group:
 			"${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}",
 		'cancel-in-progress': "${{ github.event_name == 'pull_request' }}",
