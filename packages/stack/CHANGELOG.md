@@ -1,5 +1,12 @@
 # @alxwlw/stack
 
+## 1.29.1
+
+### Patch Changes
+
+- Catalog versions move: `@fontsource/ibm-plex-sans`, `-mono` and `-serif` 6.0.0. The stylesheets (`400.css` and the others) keep their names; each now has a `woff2` file only, without the `woff` fallback, and one more subset, so the browser may load other font files than before.
+- 057e66b: Canon pin moves: proto 0.65.3. moonrepo is now titon, and `ghcr.io/moonrepo/*` answers 403: proto 0.57.0 to 0.65.2 without a plugin cache fails at `proto install` with `Failed to load plugin from ghcr.io/moonrepo/schema_tool:0.20.0`. proto 0.65.3 takes its plugins from `ghcr.io/titon`. A machine that has the old proto and no cache needs `PROTO_PLUGINS_USE_URL_DIST=true` for the upgrade itself. moon 2.6.10 has the same fault for the plugins of configured toolchains and no stable fix yet: the setup action of alxwlw/stack at `v1` works around it in CI, elsewhere set `MOON_PLUGINS_USE_URL_DIST=true`.
+
 ## 1.29.0
 
 ### Minor Changes
