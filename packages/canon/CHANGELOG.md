@@ -1,5 +1,15 @@
 # @alxwlw/canon
 
+## 1.30.0
+
+### Minor Changes
+
+- 621434e: The canon package `@alxwlw/stack` is now called `@alxwlw/canon`; releases under the former name ended at 1.29.1. The `stack` command, `.stack.jsonc` and the canon files keep their names. To move a repository, first replace the old name wherever it stands: the entry in the `dev` catalog, the dependency in `package.json`, the `minimumReleaseAgeExclude` line, `$schema` in `.stack.jsonc` and the `package:` input of the stack check and stack sync workflows; in a repository of the `infra` profile with the `moon-tasks` group also the file `stack.yml` in `.moon/tasks` (a seed, which `sync` does not change), where the `bunx` command and the comment above name it. Leave the version numbers as they are; a dependency written as an exact number becomes `catalog:dev`. Then run `bunx @alxwlw/canon@1.30.0 sync`, which writes the versions into the catalog and into `minimumReleaseAgeExclude`, and then `pnpm install` (not needed without a `package.json`). `pnpm install` refuses while 1.29.1 is younger than your `minimumReleaseAge`: with the usual one day, run it after 2026-12-30 09:56 UTC.
+
+### Patch Changes
+
+- The engine and `@alxwlw/repo-rules` move from 1.28.0 to 1.28.4. `stack sync` and `stack check` behave as before: the changes in between are in the release commands of the engine, in the template of a new canon and in the shared setup action.
+
 ## 1.29.1
 
 ### Patch Changes
