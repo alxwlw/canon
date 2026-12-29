@@ -288,9 +288,9 @@ so `sync` replaces them ([Dependency bot](https://github.com/alxwlw/stack/blob/m
 What the first `stack sync`, or the first sync-PR, of a repository with its own setup runs into:
 
 - `check` goes red on `renovate-preset` if the repo already has its own Renovate config without the preset (add
-  `github>alxwlw/canon//renovate/canon.json5#v1` to its `extends`), and on `dependabot-config` if
-  .github/dependabot.yml (or `.yaml`) exists (move its rules into the Renovate config and delete the file). The seeded
-  `renovate.json5` is never written over an existing config, so add
+  `github>alxwlw/canon//renovate/canon.json5#v1` to its `extends`), and on `dependabot-config` if a Dependabot config
+  (the file dependabot, `.yml` or `.yaml`, in `.github`) exists (move its rules into the Renovate config and delete the
+  file). The seeded `renovate.json5` is never written over an existing config, so add
   `github>alxwlw/canon//renovate/automerge.json5#v1` by hand if you want Automerge.
 - `sync` rewrites the Dockerfiles and workflows whose copies lag behind `.prototools`, the moon, uv and bun copies, the
   Playwright image tag, the foundry `version` input, a bare `latest` of a pinned tool, and writes a missing
