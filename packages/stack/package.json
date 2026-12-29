@@ -37,8 +37,8 @@
 		"provenance": true
 	},
 	"dependencies": {
-		"@alxwlw/repo-rules": "1.28.0",
-		"@alxwlw/stack-engine": "1.28.0"
+		"@alxwlw/repo-rules": "1.28.4",
+		"@alxwlw/stack-engine": "1.28.4"
 	},
 	"devDependencies": {
 		"ioredis": "^6.2.0",
