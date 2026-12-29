@@ -166,17 +166,17 @@ canon](https://github.com/alxwlw/stack/blob/main/docs/cli.md#a-seed-keeps-extend
 On top of the files and catalogs, this canon turns on these rules of the engine; what each one does is in
 [Findings](https://github.com/alxwlw/stack/blob/main/docs/cli.md#findings).
 
-| Rule                                          | What this canon sets                                                                                                                                                                                                                                                                                                                                      |
-| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `toolchain-pin`                               | a bare `latest` of a pinned tool is a version to replace; besides node, bun, pnpm and proto it follows moon (`@moonrepo/cli` in a Dockerfile and the moonrepo.dev/install/moon.sh installer), uv (the `version` input of `astral-sh/setup-uv`) and the tag of the `mcr.microsoft.com/playwright` image, which follows `@playwright/test` of catalog `dev` |
-| `action-input-pin`                            | foundry in the `version` input of `foundry-rs/foundry-toolchain` (the number lives in the settings, a dependency bot moves it, so it is not written here)                                                                                                                                                                                                 |
-| `release-age`, `release-age-exclude`          | `minimumReleaseAge` of at least 1440 minutes; own packages are those of the `@alxwlw/` scope                                                                                                                                                                                                                                                              |
-| `catalog-source`, `inline-version`            | a package of the canon comes from the canon's catalog                                                                                                                                                                                                                                                                                                     |
-| `package-manager`, `engines-node`             | `packageManager` follows the pnpm pin, and `engines.node` has to allow the node pin                                                                                                                                                                                                                                                                       |
-| `renovate-preset`, `dependabot-config`        | Renovate with the preset of this repository at `#v1` is the only dependency bot (see [Dependency updates](#dependency-updates))                                                                                                                                                                                                                           |
-| `canon-not-extended`                          | the seeds in the table above                                                                                                                                                                                                                                                                                                                              |
-| `moon-toolchain-version`, `moon-v1-toolchain` | `.prototools` owns the tool versions, and moon's toolchain config sits under its moon 2 name                                                                                                                                                                                                                                                              |
-| `moon-default-branch`                         | `sync` writes `main`, the branch the canon's `stack` workflow runs on                                                                                                                                                                                                                                                                                     |
+| Rule                                          | What this canon sets                                                                                                                                                                                                                                                                                                                                                |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `toolchain-pin`                               | a bare `latest` of a pinned tool is a version to replace; besides node, bun, pnpm and proto it follows moon (`@moonrepo/cli` in a Dockerfile and the `https://moonrepo.dev/install/moon.sh` installer), uv (the `version` input of `astral-sh/setup-uv`) and the tag of the `mcr.microsoft.com/playwright` image, which follows `@playwright/test` of catalog `dev` |
+| `action-input-pin`                            | foundry in the `version` input of `foundry-rs/foundry-toolchain` (the number lives in the settings, a dependency bot moves it, so it is not written here)                                                                                                                                                                                                           |
+| `release-age`, `release-age-exclude`          | `minimumReleaseAge` of at least 1440 minutes; own packages are those of the `@alxwlw/` scope                                                                                                                                                                                                                                                                        |
+| `catalog-source`, `inline-version`            | a package of the canon comes from the canon's catalog                                                                                                                                                                                                                                                                                                               |
+| `package-manager`, `engines-node`             | `packageManager` follows the pnpm pin, and `engines.node` has to allow the node pin                                                                                                                                                                                                                                                                                 |
+| `renovate-preset`, `dependabot-config`        | Renovate with the preset of this repository at `#v1` is the only dependency bot (see [Dependency updates](#dependency-updates))                                                                                                                                                                                                                                     |
+| `canon-not-extended`                          | the seeds in the table above                                                                                                                                                                                                                                                                                                                                        |
+| `moon-toolchain-version`, `moon-v1-toolchain` | `.prototools` owns the tool versions, and moon's toolchain config sits under its moon 2 name                                                                                                                                                                                                                                                                        |
+| `moon-default-branch`                         | `sync` writes `main`, the branch the canon's `stack` workflow runs on                                                                                                                                                                                                                                                                                               |
 
 ### Configs of the guardrails tools
 
@@ -190,9 +190,10 @@ The `guardrails` group reads configs that the canon syncs or seeds in every prof
 
 This README holds no version of yamllint and markdownlint-cli2: take it from the note of the run ([Running the tools by
 hand](https://github.com/alxwlw/stack/blob/main/docs/rules.md#running-the-tools-by-hand)). PYYAML_VERSION and
-PATHSPEC_VERSION are in guardrails-yamllint.ts of the engine that the run used: for a release made from
-alxwlw/canon, the engine version that its `@alxwlw/stack` pins. The file lies in `packages/engine/src/` of alxwlw/stack;
-up to 1.19.0 it lay in `packages/stack/src/`.
+PATHSPEC_VERSION are in the [yamllint module of the
+engine](https://github.com/alxwlw/stack/blob/main/packages/engine/src/guardrails-yamllint.ts) that the run used: for a
+release made from alxwlw/canon, the engine version that its `@alxwlw/stack` pins. The file lies in
+`packages/engine/src/` of alxwlw/stack; up to 1.19.0 it lay in `packages/stack/src/`.
 
 ### Holding a difference
 
@@ -220,7 +221,7 @@ A file or a version a repository has to keep different is held by an exception w
 Renovate is the canon's only dependency bot; Dependabot is no longer seeded. `stack sync` brings two
 files:
 
-- .github/workflows/renovate.yml (canon, overwritten) runs Renovate every day at 06:00 UTC and on demand
+- The `renovate` workflow (canon, overwritten) runs Renovate every day at 06:00 UTC and on demand
   (`workflow_dispatch`, with a `debug` log level when a run needs explaining). It calls the reusable
   `alxwlw/stack/.github/workflows/renovate.yml@v1` under a GitHub App (`RENOVATE_APP_ID`, `RENOVATE_APP_PRIVATE_KEY`;
   the permissions it needs are listed in
@@ -279,9 +280,10 @@ themselves. A `pnpm@<version>` literal, `@moonrepo/cli@<version>` in a `RUN` lin
 installer are not something Renovate reads at all.
 
 `stack check` fails when the Renovate config (the first one found, in Renovate's own lookup order) doesn't extend the
-preset with exactly the `#v1` tag — no tag or `#main` would pull an unreleased canon — and when .github/dependabot.yml
-(or `.yaml`) exists. Neither can be held back by an exception. The former addresses above are listed as moved presets,
-so `sync` replaces them ([Dependency bot](https://github.com/alxwlw/stack/blob/main/docs/cli.md#dependency-bot)).
+preset with exactly the `#v1` tag — no tag or `#main` would pull an unreleased canon — and when a Dependabot config (the
+file dependabot, `.yml` or `.yaml`, in `.github`) exists. Neither can be held back by an exception. The former addresses
+above are listed as moved presets, so `sync` replaces them ([Dependency
+bot](https://github.com/alxwlw/stack/blob/main/docs/cli.md#dependency-bot)).
 
 ### The first sync of an existing repository
 
@@ -372,11 +374,11 @@ updates.
 ### Post-sync on Renovate branches
 
 Renovate bumps versions and runs no `stack:post-sync` script, so generated files that follow a version go stale on its
-branch. The group `renovate-post-sync` closes that: `stack sync` writes .github/workflows/renovate-post-sync.yml (a
-file of your own at that path is overwritten), which runs the script of the root `package.json` on every push to a
-`renovate/**` branch and commits what it changed. It needs the script and the App Renovate runs under
-(`RENOVATE_APP_ID`, `RENOVATE_APP_PRIVATE_KEY`; Repository: Contents read and write). What the script has to be ready
-for, and what to do when a job fails: [Post-sync on Renovate
+branch. The group `renovate-post-sync` closes that: `stack sync` writes the `renovate-post-sync` workflow (a file of
+your own at that path is overwritten), which runs the script of the root `package.json` on every push to a `renovate/**`
+branch and commits what it changed. It needs the script and the App Renovate runs under (`RENOVATE_APP_ID`,
+`RENOVATE_APP_PRIVATE_KEY`; Repository: Contents read and write). What the script has to be ready for, and what to do
+when a job fails: [Post-sync on Renovate
 branches](https://github.com/alxwlw/stack/blob/main/docs/workflows.md#post-sync-on-renovate-branches).
 
 ```jsonc
@@ -551,7 +553,7 @@ with its group, the post-sync workflow) declare `permissions: contents: read`; f
 in reserve. Each also declares a `concurrency` group; where the called job queues, the group of the canon file holds
 `github.run_id`, so the two never collide ([Permissions and
 concurrency](https://github.com/alxwlw/stack/blob/main/docs/workflows.md#permissions-and-concurrency)). No canon file
-calls gates.yml: your own caller passes `registry` and `registry-token` itself
+calls the `gates` workflow: your own caller passes `registry` and `registry-token` itself
 ([Gates](https://github.com/alxwlw/stack/blob/main/docs/workflows.md#gates)).
 
 The `stack-check` workflow file is synced verbatim, so another `with:` entry in it is drift, `gitleaks: true` included:
