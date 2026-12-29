@@ -86,7 +86,7 @@ describe('publishChanges', () => {
 
 	test('prBody — текст описания PR, список пофайлово', () => {
 		expect(prBody(OWNER_SOURCE.settings.syncPr, '1.2.3', ['a.txt', 'b/c.txt'])).toBe(
-			'Канон `@alxwlw/stack@1.2.3` применён к репозиторию.\n\nИзменённые файлы:\n- a.txt\n- b/c.txt\n\nРелиз: https://github.com/alxwlw/canon/releases/tag/v1.2.3\n',
+			'Канон `@alxwlw/canon@1.2.3` применён к репозиторию.\n\nИзменённые файлы:\n- a.txt\n- b/c.txt\n\nРелиз: https://github.com/alxwlw/canon/releases/tag/v1.2.3\n',
 		);
 	});
 });

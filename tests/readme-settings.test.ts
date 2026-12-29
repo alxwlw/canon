@@ -6,7 +6,7 @@ import { WORKFLOW_FILE } from '@alxwlw/stack-engine/internal/toolchain-pins.ts';
 import { expect, test } from 'bun:test';
 import { parse as parseYaml } from 'yaml';
 
-import { OWNER_SOURCE } from '../packages/stack/src/testkit-owner.ts';
+import { OWNER_SOURCE } from '../packages/canon/src/testkit-owner.ts';
 
 // Настройка потребителя — `vars.*` и `secrets.*`, которые читают workflow-файлы канона. Таблица README перечисляет
 // их руками, поэтому сверяется в обе стороны. То, что reusable workflow берут из настроек сами, описано и

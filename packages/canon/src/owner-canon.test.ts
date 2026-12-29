@@ -269,7 +269,7 @@ const STACK_CHECK: Record<Profile, { command: string; inputs: string[] }> = {
 		command: 'pnpm exec stack check',
 		inputs: ['/.stack.jsonc', '/.prototools', '/pnpm-workspace.yaml'],
 	},
-	infra: { command: 'bunx @alxwlw/stack check', inputs: ['/.stack.jsonc', '/.prototools'] },
+	infra: { command: 'bunx @alxwlw/canon check', inputs: ['/.stack.jsonc', '/.prototools'] },
 };
 
 test('moon-tasks: stack.yml запускается из корня воркспейса', () => {

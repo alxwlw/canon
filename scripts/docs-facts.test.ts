@@ -71,7 +71,7 @@ test('в README нет разделов о механизмах движка и 
 test('якоря, на которые ссылаются файлы канона, есть в README', () => {
 	const addressed = ['deploy-env.sh', 'healthcheck.mjs'].map((name) => {
 		const dir = name === 'deploy-env.sh' ? ['scripts', 'ci'] : ['scripts'];
-		const text = read('packages', 'stack', 'canon', 'files', ...dir, name);
+		const text = read('packages', 'canon', 'canon', 'files', ...dir, name);
 		return /https:\/\/github\.com\/alxwlw\/canon#([\w-]+)/.exec(text)?.[1];
 	});
 	expect(addressed).toStrictEqual(['environment-branch', 'readiness-key']);
@@ -85,7 +85,7 @@ test('якоря, на которые ссылаются файлы канона
 test('раздел Quick start называет секреты workflow синхронизации и Renovate', () => {
 	const quickStart = section(README, '## Quick start');
 	for (const file of ['workflow-stack-sync.yml', 'workflow-renovate.yml']) {
-		const workflow = read('packages', 'stack', 'canon', 'files', file);
+		const workflow = read('packages', 'canon', 'canon', 'files', file);
 		const secrets = [...workflow.matchAll(/\$\{\{ *secrets\.(\w+)/g)].map((match) => match[1]);
 		expect(secrets.length).toBeGreaterThan(0);
 		expect(secrets.filter((name) => !quickStart.includes(`\`${name}\``))).toStrictEqual([]);
@@ -138,7 +138,7 @@ test('раздел о пинах называет PyPI, только если б
 });
 
 test('прежние адреса пресетов — только в абзаце о них, и названы все три', () => {
-	const settings = JSON.parse(read('packages', 'stack', 'canon', 'settings.json')) as {
+	const settings = JSON.parse(read('packages', 'canon', 'canon', 'settings.json')) as {
 		rules: { 'renovate-preset': { moved: Record<string, string> } };
 	};
 	const former = Object.keys(settings.rules['renovate-preset'].moved);

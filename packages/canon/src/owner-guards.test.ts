@@ -54,12 +54,12 @@ test('сквозных запусков cli.mjs — не больше пятна
 // Динамический импорт читает экспорты пакета и сюда не входит.
 test('тесты не импортируют main repo-rules: он зовётся через inProcessRepoRules', () => {
 	const root = join(import.meta.dir, '..', '..', '..');
-	const files = ['packages/stack/src', 'tests', 'scripts'].flatMap((dir) =>
+	const files = ['packages/canon/src', 'tests', 'scripts'].flatMap((dir) =>
 		[...new Bun.Glob('**/*.ts').scanSync(join(root, dir))].map((f) => `${dir}/${f}`),
 	);
 	// Список не должен молча опустеть: по файлу из каждого каталога.
 	for (const want of [
-		'packages/stack/src/testkit-owner.ts',
+		'packages/canon/src/testkit-owner.ts',
 		'tests/release.test.ts',
 		'scripts/doc-links.test.ts',
 	]) {

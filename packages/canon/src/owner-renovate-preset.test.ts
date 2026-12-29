@@ -131,7 +131,7 @@ test('имена правила uses-with — инструменты, а не и
 // Таблица — имя, под которым Renovate видит версию во входе with; action вне таблицы роняет тест.
 test('пресет: каждое место из настроек канона, что ведёт sync, выключено для бота', () => {
 	const settings = JSON.parse(
-		readFileSync(join(ROOT, 'packages', 'stack', 'canon', 'settings.json'), 'utf8'),
+		readFileSync(join(ROOT, 'packages', 'canon', 'canon', 'settings.json'), 'utf8'),
 	) as {
 		rules: {
 			'toolchain-pin'?: {
@@ -179,7 +179,7 @@ test('пресет: npm — выдержка сутки, как minimumReleaseAg
 
 test('пресет: выдержка опирается на pnpm 12+ канона', () => {
 	const pnpm = parsePins(
-		readFileSync(join(ROOT, 'packages', 'stack', 'canon', 'files', 'prototools'), 'utf8'),
+		readFileSync(join(ROOT, 'packages', 'canon', 'canon', 'files', 'prototools'), 'utf8'),
 	).pnpm;
 	expect(pnpm).toBeDefined();
 	expect(Number.parseInt(pnpm ?? '', 10)).toBeGreaterThanOrEqual(12);

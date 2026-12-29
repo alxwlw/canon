@@ -13,16 +13,16 @@ function guardedFiles(): string[] {
 	const packed = ['oxlint-config', 'tsconfig'].flatMap((pkg) =>
 		packedPaths(join(ROOT, 'packages', pkg)).map((p) => `packages/${pkg}/${p}`),
 	);
-	// Пакет stack берётся не из `npm pack`: CHANGELOG.md в архиве нет, а читают его в репозитории.
+	// Пакет канона берётся не из `npm pack`: CHANGELOG.md в архиве нет, а читают его в репозитории.
 	// README всех пакетов канона: каждый пакет, кроме пакетов продукта. README пакета приходит и из `npm pack`.
 	const readmes = readdirSync(join(ROOT, 'packages'))
 		.filter((pkg) => !PRODUCT_DIRS.includes(pkg))
 		.map((pkg) => `packages/${pkg}/README.md`);
 	const all = [
 		...packed,
-		'packages/stack/src/cli.mjs',
-		'packages/stack/schema.json',
-		'packages/stack/CHANGELOG.md',
+		'packages/canon/src/cli.mjs',
+		'packages/canon/schema.json',
+		'packages/canon/CHANGELOG.md',
 		...readmes,
 	];
 	return [...new Set(all)];
@@ -38,10 +38,10 @@ test('сторож видит пакеты канона, вход, схему, C
 	for (const want of [
 		'packages/oxlint-config/base.jsonc',
 		'packages/tsconfig/package.json',
-		'packages/stack/src/cli.mjs',
-		'packages/stack/CHANGELOG.md',
-		'packages/stack/schema.json',
-		'packages/stack/README.md',
+		'packages/canon/src/cli.mjs',
+		'packages/canon/CHANGELOG.md',
+		'packages/canon/schema.json',
+		'packages/canon/README.md',
 	]) {
 		expect(files).toContain(want);
 	}

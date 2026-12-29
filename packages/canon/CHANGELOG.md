@@ -1,4 +1,4 @@
-# @alxwlw/stack
+# @alxwlw/canon
 
 ## 1.29.1
 

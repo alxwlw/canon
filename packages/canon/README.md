@@ -1,4 +1,4 @@
-# @alxwlw/stack
+# @alxwlw/canon
 
 One toolchain canon for a family of repositories, kept in sync by a small CLI instead of copied by hand:
 lint and format config, `tsconfig` presets, CI workflows, moon tasks and pinned dependency versions.
@@ -9,7 +9,7 @@ The canon is opinionated: pnpm workspaces, moon, proto, TypeScript 7, oxlint and
 ## Quick start
 
 ```bash
-pnpm add -D @alxwlw/stack
+pnpm add -D @alxwlw/canon
 npx stack init --profile node   # writes .stack.jsonc
 npx stack sync                  # seeds and updates the canon's files and catalogs
 npx stack check                 # run this one in CI

@@ -13,7 +13,7 @@ import {
 } from '@alxwlw/stack-engine/internal/canon-package.ts';
 import type { Profile, StackConfig } from '@alxwlw/stack-engine/internal/config.ts';
 
-// Канон владельца как пакет: корень packages/stack, откуда читаются canon/ и package.json.
+// Канон владельца как пакет: корень packages/canon, откуда читаются canon/ и package.json.
 export const OWNER_PACKAGE: string = join(import.meta.dir, '..');
 export const OWNER_CANON: CanonPackage = readCanonPackage(OWNER_PACKAGE);
 

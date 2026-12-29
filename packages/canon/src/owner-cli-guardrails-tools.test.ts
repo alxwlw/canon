@@ -40,7 +40,7 @@ describe('check с группой guardrails: на всех шести наст�
 		'markdownlint-cli2',
 		'yamllint',
 	];
-	const PINS = parsePins(readFileSync(join(ROOT, 'packages/stack/canon/files/prototools'), 'utf8'));
+	const PINS = parsePins(readFileSync(join(ROOT, 'packages/canon/canon/files/prototools'), 'utf8'));
 	const OWN_PACKAGE = JSON.parse(readFileSync(join(ENGINE_PACKAGE, 'package.json'), 'utf8')) as {
 		dependencies: Record<string, string>;
 	};

@@ -10,7 +10,7 @@ import { canonFile } from './testkit-owner.ts';
 
 // Связь трёх мест: [plugins] канонного prototools, файлы плагинов в canon/files/proto-plugins и записи
 // manifest.json. Рассинхрон между ними даёт пин, который proto не умеет поставить, или файл, который sync не кладёт.
-const CANON = join(ROOT, 'packages', 'stack', 'canon');
+const CANON = join(ROOT, 'packages', 'canon', 'canon');
 const PLUGIN_DIR = join(CANON, 'files', 'proto-plugins');
 const ROOT_PLUGIN_DIR = join(ROOT, '.moon', 'proto-plugins');
 

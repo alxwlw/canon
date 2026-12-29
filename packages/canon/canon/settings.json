@@ -92,7 +92,7 @@
 	},
 	"syncPr": {
 		"title": "chore(stack): канон {version}",
-		"body": "Канон `@alxwlw/stack@{version}` применён к репозиторию.\n\nИзменённые файлы:\n{files}\nРелиз: https://github.com/alxwlw/canon/releases/tag/v{version}\n",
+		"body": "Канон `@alxwlw/canon@{version}` применён к репозиторию.\n\nИзменённые файлы:\n{files}\nРелиз: https://github.com/alxwlw/canon/releases/tag/v{version}\n",
 		"closeComment": "Заменён {url} — канон {version}.",
 		"upToDateComment": "Канон {version} уже в `{base}` — этот PR устарел."
 	}

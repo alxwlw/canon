@@ -10,11 +10,11 @@ import { runStep } from '@alxwlw/stack-engine/internal/testkit-step.ts';
 import { describe, expect, test } from 'bun:test';
 import { parse as parseYaml, parseAllDocuments } from 'yaml';
 
-import { OWNER_SOURCE } from '../packages/stack/src/testkit-owner.ts';
+import { OWNER_SOURCE } from '../packages/canon/src/testkit-owner.ts';
 
 const ROOT = join(import.meta.dir, '..');
 const BIN = join(ROOT, 'node_modules', '@alxwlw', 'stack-engine', 'src', 'author-bin.mjs');
-const NAMES = ['@alxwlw/oxlint-config', '@alxwlw/stack', '@alxwlw/tsconfig'];
+const NAMES = ['@alxwlw/canon', '@alxwlw/oxlint-config', '@alxwlw/tsconfig'];
 // Пакеты продукта: сюда они приходят из реестра.
 const PRODUCT = ['@alxwlw/repo-rules', '@alxwlw/stack-engine'];
 
@@ -28,7 +28,7 @@ const readJson = <T>(...path: string[]): T => JSON.parse(readFileSync(join(...pa
 const manifest = (root: string, dir: string): Manifest =>
 	readJson<Manifest>(root, dir, 'package.json');
 const catalogsOf = (root: string): Catalogs =>
-	readJson<Catalogs>(root, 'packages', 'stack', 'canon', 'catalogs.json');
+	readJson<Catalogs>(root, 'packages', 'canon', 'canon', 'catalogs.json');
 const PACKAGE_DIRS = releasePackages(ROOT).map((p) => `packages/${p.dir}`);
 const DIRS = ['.', ...PACKAGE_DIRS];
 
@@ -38,8 +38,8 @@ function fixtureRoot(): string {
 	const root = mkdtempSync(join(tmpdir(), 'stack-ver-'));
 	for (const file of [
 		...PACKAGE_DIRS.map((dir) => `${dir}/package.json`),
-		'packages/stack/canon/catalogs.json',
-		'packages/stack/canon/settings.json',
+		'packages/canon/canon/catalogs.json',
+		'packages/canon/canon/settings.json',
 	]) {
 		mkdirSync(join(root, file, '..'), { recursive: true });
 		cpSync(join(ROOT, file), join(root, file));
@@ -86,9 +86,9 @@ describe('связность релиза', () => {
 
 	test('пакет канона публикуется после всех пакетов репозитория, от которых зависит', () => {
 		const order = releasePackages(ROOT).map((p) => p.name);
-		const deps = Object.keys(manifest(ROOT, 'packages/stack').dependencies ?? {});
+		const deps = Object.keys(manifest(ROOT, 'packages/canon').dependencies ?? {});
 		for (const name of deps.filter((n) => order.includes(n))) {
-			expect(order.indexOf(name)).toBeLessThan(order.indexOf('@alxwlw/stack'));
+			expect(order.indexOf(name)).toBeLessThan(order.indexOf('@alxwlw/canon'));
 		}
 		// Сейчас все зависимости канона — пакеты продукта, уже лежащие в реестре.
 		expect(deps.toSorted()).toStrictEqual(PRODUCT);
@@ -100,7 +100,7 @@ describe('связность релиза', () => {
 				const data = manifest(ROOT, dir);
 				return DEP_FIELDS.flatMap((field) => data[field]?.[name] ?? []);
 			});
-			const own = manifest(ROOT, 'packages/stack').dependencies?.[name];
+			const own = manifest(ROOT, 'packages/canon').dependencies?.[name];
 			expect(own).toMatch(/^\d+\.\d+\.\d+$/);
 			expect(specs.length).toBeGreaterThan(0);
 			expect(specs).toStrictEqual(specs.map(() => own as string));
@@ -119,7 +119,7 @@ type Lock = {
 function readLock(): Lock | undefined {
 	return parseAllDocuments(readFileSync(join(ROOT, 'pnpm-lock.yaml'), 'utf8'))
 		.map((d) => d.toJS() as Lock)
-		.find((d) => d.importers['packages/stack'] !== undefined);
+		.find((d) => d.importers['packages/canon'] !== undefined);
 }
 
 test('pnpm-lock: движок и repo-rules взяты из реестра версией манифеста', () => {
@@ -160,8 +160,8 @@ test('stack-engine version ставит версию пакетам канона
 		...before,
 		dev: { ...before.dev, ...Object.fromEntries(NAMES.map((n) => [n, '9.9.9'])) },
 	});
-	expect(manifest(root, 'packages/stack').dependencies?.['@alxwlw/stack-engine']).toBe(
-		manifest(ROOT, 'packages/stack').dependencies?.['@alxwlw/stack-engine'],
+	expect(manifest(root, 'packages/canon').dependencies?.['@alxwlw/stack-engine']).toBe(
+		manifest(ROOT, 'packages/canon').dependencies?.['@alxwlw/stack-engine'],
 	);
 });
 

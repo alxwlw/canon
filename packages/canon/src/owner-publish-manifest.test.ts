@@ -29,8 +29,8 @@ for (const pkg of packages) {
 	}, 30_000);
 }
 
-test('в тарболл stack не попадают помощники тестов и сами тесты', () => {
-	const paths = packedPaths(packageDir('stack'));
+test('в тарболл пакета канона не попадают помощники тестов и сами тесты', () => {
+	const paths = packedPaths(packageDir('canon'));
 	// Положительный контроль: список непустой и содержит исходники.
 	expect(paths).toContain('src/cli.mjs');
 	expect(paths.filter(isTestkit)).toStrictEqual([]);
@@ -45,7 +45,7 @@ for (const pkg of packages) {
 }
 
 test('пакет канона: под src/ только вход, есть schema.json и канон', () => {
-	const paths = packedPaths(packageDir('stack'));
+	const paths = packedPaths(packageDir('canon'));
 	expect(paths.filter((p) => p.startsWith('src/'))).toStrictEqual(['src/cli.mjs']);
 	for (const want of [
 		'package.json',
@@ -58,7 +58,7 @@ test('пакет канона: под src/ только вход, есть schem
 	]) {
 		expect(paths).toContain(want);
 	}
-	const dir = join(ROOT, 'packages', 'stack');
+	const dir = join(ROOT, 'packages', 'canon');
 	// Транспайлер не принимает shebang первой строкой: срезаем её.
 	const cli = readFileSync(join(dir, 'src/cli.mjs'), 'utf8').replace(/^#!.*\n/, '');
 	const imports = new Bun.Transpiler({ loader: 'ts' }).scanImports(cli).map((i) => i.path);

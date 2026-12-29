@@ -28,7 +28,7 @@ describe('check с группой guardrails на настоящих инстр�
 	const GONE = '.github/workflows/gone.yml';
 	const TIMEOUT = 60_000;
 	// Версии — из канонного prototools, который sync кладёт в репозиторий; литералов версий в тесте нет.
-	const PINS = parsePins(readFileSync(join(ROOT, 'packages/stack/canon/files/prototools'), 'utf8'));
+	const PINS = parsePins(readFileSync(join(ROOT, 'packages/canon/canon/files/prototools'), 'utf8'));
 
 	let restore: () => void;
 	let tools: Record<string, string>;

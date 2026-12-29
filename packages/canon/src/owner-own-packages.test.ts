@@ -12,7 +12,7 @@ test('настоящий канон: три пакета канона в вер�
 	const v = OWNER_SOURCE.manifest.version;
 	const own = loadCanon({ profile: 'node', with: [], exceptions: [] }).ownPackages;
 	expect(Object.fromEntries(own.map((p) => [p.name, p.version]))).toStrictEqual({
-		'@alxwlw/stack': v,
+		'@alxwlw/canon': v,
 		'@alxwlw/oxlint-config': v,
 		'@alxwlw/tsconfig': v,
 		'@alxwlw/stack-engine': OWNER_DEPS['@alxwlw/stack-engine'],
@@ -33,7 +33,7 @@ test('настоящий канон: движок и repo-rules — свои п�
 	expect(served(OWNER_SOURCE)).toContain(`served @alxwlw/stack-engine@${engine}`);
 });
 
-test('OWNER_SOURCE.manifest.version — version из packages/stack/package.json', () => {
+test('OWNER_SOURCE.manifest.version — version из packages/canon/package.json', () => {
 	const pkg = JSON.parse(readFileSync(join(import.meta.dir, '..', 'package.json'), 'utf8')) as {
 		version: string;
 	};
@@ -56,6 +56,6 @@ test.each([...OWNER_SOURCE.settings.profiles])(
 
 test('настоящие настройки канона: свои пакеты — scope @alxwlw/', () => {
 	expect(OWNER_SOURCE.settings.ownPackages).toStrictEqual(['@alxwlw/']);
-	expect(isOwnPackage(OWNER_SOURCE.settings.ownPackages, '@alxwlw/stack')).toBe(true);
+	expect(isOwnPackage(OWNER_SOURCE.settings.ownPackages, '@alxwlw/canon')).toBe(true);
 	expect(isOwnPackage(OWNER_SOURCE.settings.ownPackages, '@alxwlx/stack')).toBe(false);
 });

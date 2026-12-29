@@ -8,7 +8,7 @@ import { expect, test } from 'bun:test';
 import { ownWorkflows } from './testkit-calls.ts';
 
 // Сторож языка репозитория: README.md, документы docs/ и свои workflow написаны по-английски. Находка —
-// `файл:строка`, исключений нет. Пакеты канона смотрит packages/stack/src/owner-language.test.ts.
+// `файл:строка`, исключений нет. Пакеты канона смотрит packages/canon/src/owner-language.test.ts.
 const read = (file: string): string => readFileSync(join(ROOT, file), 'utf8');
 
 const files = [

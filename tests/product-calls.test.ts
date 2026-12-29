@@ -7,7 +7,7 @@ import { repoDir, ROOT } from '@alxwlw/stack-engine/internal/testkit.ts';
 import { describe, expect, test } from 'bun:test';
 import { parse as parseYaml, stringify as stringifyYaml } from 'yaml';
 
-import { canonFile, OWNER_SOURCE } from '../packages/stack/src/testkit-owner.ts';
+import { canonFile, OWNER_SOURCE } from '../packages/canon/src/testkit-owner.ts';
 import {
 	type Call,
 	callProblems,
@@ -192,14 +192,14 @@ test('канон-файлы передают в workflow продукта ров
 		(parseYaml(canonEntries.find((e) => e.src === src)?.content ?? '') as Workflow).jobs?.[name]
 			?.with;
 	const registry = "${{ vars.STACK_REGISTRY || '' }}";
-	const named = { package: '@alxwlw/stack', command: 'stack', config: '.stack.jsonc' };
+	const named = { package: '@alxwlw/canon', command: 'stack', config: '.stack.jsonc' };
 	expect(withOf('files/workflow-stack-check.yml', 'check')).toStrictEqual({ ...named, registry });
 	expect(withOf('files/workflow-stack-check-infra.yml', 'check')).toStrictEqual({
 		...named,
 		install: false,
 	});
 	expect(withOf('files/workflow-stack-sync.yml', 'sync')).toStrictEqual({
-		package: '@alxwlw/stack',
+		package: '@alxwlw/canon',
 		version: '${{ inputs.version }}',
 		base: "${{ vars.STACK_SYNC_BASE || '' }}",
 		registry,

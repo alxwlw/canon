@@ -46,19 +46,19 @@ for that exact stack.
 
 ## Packages
 
-This repository releases three of them, `@alxwlw/stack`, `@alxwlw/oxlint-config` and `@alxwlw/tsconfig`, in lockstep:
+This repository releases three of them, `@alxwlw/canon`, `@alxwlw/oxlint-config` and `@alxwlw/tsconfig`, in lockstep:
 they always share one version number. The engine (`@alxwlw/stack-engine`) and `@alxwlw/repo-rules` come from
 [alxwlw/stack](https://github.com/alxwlw/stack), with a version row of their own. The canon holds them at an exact
 version, so a fix of the engine reaches a consumer through two releases: one of the engine, then one of the canon.
 
 | Package                 | What it ships                                                                                                                                                                                                                          |
 | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@alxwlw/stack`         | The `stack` CLI (`init`, `sync`, `check`) and the canon file/catalog sources it syncs                                                                                                                                                  |
+| `@alxwlw/canon`         | The `stack` CLI (`init`, `sync`, `check`) and the canon file/catalog sources it syncs                                                                                                                                                  |
 | `@alxwlw/oxlint-config` | oxlint presets — `base`, `node`, `nest`, `react`, `next`, plus the `library` overlay — plus an in-house `stack` JS plugin; an object entry with the same presets and two [rule layers](./packages/oxlint-config/README.md#rule-layers) |
 | `@alxwlw/tsconfig`      | TypeScript 7 `tsconfig` presets — `base`, `node`, `library`, `react`, `refs`, `nest`, `bun`                                                                                                                                            |
 
 `@alxwlw/oxlint-config` and `@alxwlw/tsconfig` also work standalone — see each package's own README.
-`@alxwlw/stack` is what wires all of it into a repo and keeps it there. It depends on the engine, so a consumer does
+`@alxwlw/canon` is what wires all of it into a repo and keeps it there. It depends on the engine, so a consumer does
 not install it.
 
 To make a canon of your own, read [Your own canon](https://github.com/alxwlw/stack/blob/main/docs/canon-author.md).
@@ -71,7 +71,7 @@ repository](#the-first-sync-of-an-existing-repository) first.
 In the root of a repository that has a `package.json`:
 
 ```bash
-pnpm add -D --save-catalog-name=dev @alxwlw/stack   # add -w in the root of a pnpm workspace
+pnpm add -D --save-catalog-name=dev @alxwlw/canon   # add -w in the root of a pnpm workspace
 npx stack init --profile node   # or contracts, infra
 npx stack sync
 pnpm install
@@ -84,7 +84,7 @@ or `pnpm exec`.
 
 `init` writes `.stack.jsonc`, `sync` seeds or updates the files and catalogs of the canon, and `check` writes nothing
 and exits with `1` when something has drifted: wire it into CI. A repository without `package.json` (the `infra`
-profile) installs nothing and runs the same commands as `bunx @alxwlw/stack`. What each command does, the config file,
+profile) installs nothing and runs the same commands as `bunx @alxwlw/canon`. What each command does, the config file,
 catalogs, copies of pins, exceptions and exit codes: [Commands and the config
 file](https://github.com/alxwlw/stack/blob/main/docs/cli.md).
 
@@ -129,16 +129,16 @@ npx stack init --profile node --with libs --with moon-tasks
 ```
 
 The `stack.yml` seed defines one `stack-check` task that every moon project inherits. It runs from the
-workspace root, where `.stack.jsonc` lives: `pnpm exec stack check`, or `bunx @alxwlw/stack check` on `infra`
+workspace root, where `.stack.jsonc` lives: `pnpm exec stack check`, or `bunx @alxwlw/canon check` on `infra`
 (no `package.json` there). `moon run <project>:stack-check` checks the repo once; `moon run :stack-check`
 repeats the same check for every project.
 
 ## What the canon pins
 
 The files with their profiles and groups are listed in
-[the manifest](packages/stack/canon/manifest.json), the versions in
-[the catalogs](packages/stack/canon/catalogs.json) and the rules with their parameters in
-[the settings](packages/stack/canon/settings.json).
+[the manifest](packages/canon/canon/manifest.json), the versions in
+[the catalogs](packages/canon/canon/catalogs.json) and the rules with their parameters in
+[the settings](packages/canon/canon/settings.json).
 
 ### Files and catalogs
 
@@ -195,7 +195,7 @@ This README holds no version of yamllint and markdownlint-cli2: take it from the
 hand](https://github.com/alxwlw/stack/blob/main/docs/rules.md#running-the-tools-by-hand)). PYYAML_VERSION and
 PATHSPEC_VERSION are in the [yamllint module of the
 engine](https://github.com/alxwlw/stack/blob/main/packages/engine/src/guardrails-yamllint.ts) that the run used: for a
-release made from alxwlw/canon, the engine version that its `@alxwlw/stack` pins. The file lies in
+release made from alxwlw/canon, the engine version that its `@alxwlw/canon` pins. The file lies in
 `packages/engine/src/` of alxwlw/stack; up to 1.19.0 it lay in `packages/stack/src/`.
 
 ### Holding a difference
@@ -579,7 +579,7 @@ _Avoid_: deploy branch, release branch
 _Avoid_: heartbeat, health key
 
 **Bundle**:
-A set of catalog entries that pin each other exactly and must move together: the Renovate of the canon repository bumps them in one branch, major and minor alike, and inside each version group they share one version within each catalog. A bundle is a record of [the bundle list](packages/stack/canon/bundles.json) of the canon package: the glob patterns it matches (as in Renovate's `matchPackageNames`, no negation or regex), the names every catalog holding the bundle must have, and the groups of patterns with one version. Only the tests of the canon read it, against its catalogs and the Renovate config of its repository; it is not part of `Canon`.
+A set of catalog entries that pin each other exactly and must move together: the Renovate of the canon repository bumps them in one branch, major and minor alike, and inside each version group they share one version within each catalog. A bundle is a record of [the bundle list](packages/canon/canon/bundles.json) of the canon package: the glob patterns it matches (as in Renovate's `matchPackageNames`, no negation or regex), the names every catalog holding the bundle must have, and the groups of patterns with one version. Only the tests of the canon read it, against its catalogs and the Renovate config of its repository; it is not part of `Canon`.
 _Avoid_: group (a **Group** is a slice switched on through `with`), package family
 
 **Fixture**:
@@ -603,7 +603,7 @@ no long-lived npm token in CI), and a floating `v1` tag of this repository moves
 // package.json
 {
 	"devDependencies": {
-		"@alxwlw/stack": "catalog:dev",
+		"@alxwlw/canon": "catalog:dev",
 	},
 }
 ```
@@ -616,7 +616,7 @@ Renovate runs on this repo too (`.github/workflows/renovate-self.yml`, every day
 secrets). Unlike a consumer it does not extend the canon preset — moving the
 canon's pins is its job. The engine and `@alxwlw/repo-rules` move together in one PR, the `engine` group, a day after
 their release: a patch of it merges by itself once the checks are green, a minor waits for a person. One version lives in several places here: the canon
-(`packages/stack/canon/files/prototools`, `canon/catalogs.json`) and this repo's own toolchain
+(`packages/canon/canon/files/prototools`, `canon/catalogs.json`) and this repo's own toolchain
 (`.prototools`, `pnpm-workspace.yaml`, `package.json#packageManager`). Renovate moves each dependency in both
 places at once, because the dogfood tests fail when the root and the canon disagree: minor and patch bumps land in the `canon pins` PR, major bumps in their own `major-canon-pins` PR.
 A `canon pins` PR in which every update is a patch or a minor `devDependencies` bump is merged by Renovate itself (this repo extends the automerge preset);

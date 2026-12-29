@@ -117,7 +117,7 @@ test('automerge: выдержка — только с timestamp-optional', () =>
 describe('подключение', () => {
 	test('шаблон renovate.json5: config:recommended, пресет канона, затем automerge', () => {
 		const t = JSON5.parse(
-			readFileSync(join(ROOT, 'packages/stack/canon/files/renovate.template.json5'), 'utf8'),
+			readFileSync(join(ROOT, 'packages/canon/canon/files/renovate.template.json5'), 'utf8'),
 		);
 		expect(t.extends).toStrictEqual([
 			'config:recommended',

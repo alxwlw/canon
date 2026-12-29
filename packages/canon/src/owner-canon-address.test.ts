@@ -8,7 +8,7 @@ import { OWNER_PACKAGE, OWNER_SOURCE } from './testkit-owner.ts';
 // Канон живёт в alxwlw/canon. Прежний адрес в файлах, которые читает потребитель, остаётся только там, где он
 // означает продукт (его workflow и actions) или служит тем, что переписывают и что бот не трогает.
 const ROOT = join(OWNER_PACKAGE, '..', '..');
-const SETTINGS = 'packages/stack/canon/settings.json';
+const SETTINGS = 'packages/canon/canon/settings.json';
 const CANON_PRESET = 'renovate/canon.json5';
 const PRESETS = [...new Bun.Glob('renovate/*.json5').scanSync({ cwd: ROOT })].toSorted();
 const FILES = [
@@ -37,7 +37,7 @@ const ALLOWED: { in: (file: string) => boolean; form: RegExp }[] = [
 	},
 ];
 
-// `@alxwlw/stack` — имя пакета, а не адрес репозитория.
+// `@` перед `alxwlw/stack` — имя пакета движка или прежнее имя пакета канона, а не адрес репозитория.
 function findings(file: string, text: string): string[] {
 	return text.split('\n').flatMap((line, i) => {
 		const rest = ALLOWED.filter((a) => a.in(file)).reduce((s, a) => s.replace(a.form, ''), line);
@@ -53,16 +53,16 @@ describe('прежний адрес канона', () => {
 			'renovate/night.json5',
 		]);
 		expect(FILES).toContain(SETTINGS);
-		expect(FILES).toContain('packages/stack/canon/files/workflow-stack-check.yml');
-		expect(FILES).toContain('packages/stack/canon/files/scripts/ci/deploy-env.sh');
-		expect(FILES).toContain('packages/stack/canon/files/moon-tasks/oxfmt.yml');
+		expect(FILES).toContain('packages/canon/canon/files/workflow-stack-check.yml');
+		expect(FILES).toContain('packages/canon/canon/files/scripts/ci/deploy-env.sh');
+		expect(FILES).toContain('packages/canon/canon/files/moon-tasks/oxfmt.yml');
 	});
 
 	test('находка называет файл и строку; имя пакета и разрешённые виды — не находки', () => {
 		expect(
 			findings(
 				'x.yml',
-				"package: '@alxwlw/stack'\n# edits happen in alxwlw/stack\n    uses: alxwlw/stack/.github/workflows/a.yml@v1\n    uses: alxwlw/stack/.github/a@v1 # alxwlw/stack",
+				`package: '${['@alxwlw', 'stack'].join('/')}'\n# edits happen in alxwlw/stack\n    uses: alxwlw/stack/.github/workflows/a.yml@v1\n    uses: alxwlw/stack/.github/a@v1 # alxwlw/stack`,
 			),
 		).toStrictEqual(['x.yml:2', 'x.yml:4']);
 		// Вид, разрешённый одному файлу, в другом — находка.

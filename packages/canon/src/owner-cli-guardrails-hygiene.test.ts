@@ -12,7 +12,7 @@ describe('гигиена workflow в check с группой guardrails на н�
 	const BUILD = '.github/workflows/build.yml';
 	const TIMEOUT = 60_000;
 	const NO_DRIFT = 'canon: no drift\n';
-	const PINS = parsePins(readFileSync(join(ROOT, 'packages/stack/canon/files/prototools'), 'utf8'));
+	const PINS = parsePins(readFileSync(join(ROOT, 'packages/canon/canon/files/prototools'), 'utf8'));
 	const STALE_PIN = '0.60.2';
 	const KEYS = 'permissions:\n  contents: read\nconcurrency: build\n';
 	const job = (timeout: string) =>

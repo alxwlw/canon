@@ -25,7 +25,7 @@ const read = (dir: string): Manifest =>
 const ENGINE = read(ENGINE_PACKAGE);
 const CANON = read(OWNER_PACKAGE);
 
-// Корень репозитория над packages/stack.
+// Корень репозитория над packages/canon.
 const ROOT_MANIFEST = read(join(OWNER_PACKAGE, '..', '..'));
 
 test('каждая зависимость scope у движка — прямая зависимость пакета канона той же версии, что у движка', () => {

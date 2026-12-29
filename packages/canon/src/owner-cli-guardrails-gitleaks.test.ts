@@ -31,7 +31,7 @@ import {
 
 // Приёмка gitleaks группы guardrails на настоящих пиннутых бинарниках.
 describe('check с группой guardrails: gitleaks на настоящих инструментах', () => {
-	const PINS = parsePins(readFileSync(join(ROOT, 'packages/stack/canon/files/prototools'), 'utf8'));
+	const PINS = parsePins(readFileSync(join(ROOT, 'packages/canon/canon/files/prototools'), 'utf8'));
 
 	let restore: () => void;
 	let tools: Record<string, string>;

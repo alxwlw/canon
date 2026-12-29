@@ -1,5 +1,5 @@
 // Страница пакета на npm собирается из самого пакета: README.md рядом с package.json, `description`, `keywords`
-// и `repository`. Корневой README туда не попадает — без этой проверки `@alxwlw/stack` и движок вышли с пустыми
+// и `repository`. Корневой README туда не попадает — без этой проверки `@alxwlw/canon` и движок вышли с пустыми
 // страницами.
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -20,14 +20,14 @@ test('есть что проверять', () => {
 	expect(PUBLISHED.length).toBeGreaterThan(0);
 });
 
-test('страница @alxwlw/stack ведёт в руководство этого репозитория', () => {
-	expect(readFileSync(join(ROOT, 'packages', 'stack', 'README.md'), 'utf8')).toContain(
+test('страница @alxwlw/canon ведёт в руководство этого репозитория', () => {
+	expect(readFileSync(join(ROOT, 'packages', 'canon', 'README.md'), 'utf8')).toContain(
 		'[Full guide](https://github.com/alxwlw/canon#readme)',
 	);
 });
 
-test('страница @alxwlw/stack ведёт на страницы canon сайта', () => {
-	expect(readFileSync(join(ROOT, 'packages', 'stack', 'README.md'), 'utf8')).toContain(
+test('страница @alxwlw/canon ведёт на страницы canon сайта', () => {
+	expect(readFileSync(join(ROOT, 'packages', 'canon', 'README.md'), 'utf8')).toContain(
 		'[Site](https://alxwlw.com/docs/canon)',
 	);
 });

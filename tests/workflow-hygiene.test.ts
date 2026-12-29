@@ -6,7 +6,7 @@ import { parse as parseYaml } from 'yaml';
 import { ownWorkflows, type Workflow } from './testkit-calls.ts';
 
 // Гигиена своих workflow репозитория: permissions, concurrency, timeout-minutes. Канон-файлы — в
-// packages/stack/src/owner-workflow-hygiene-dogfood.test.ts.
+// packages/canon/src/owner-workflow-hygiene-dogfood.test.ts.
 
 const own = ownWorkflows();
 

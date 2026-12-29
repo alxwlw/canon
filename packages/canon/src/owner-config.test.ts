@@ -22,7 +22,7 @@ test('schema.json равен схеме, построенной из конст�
 test('stack-engine schema на копии пакета канона пишет schema.json побайтно', async () => {
 	const root = mkdtempSync(join(tmpdir(), 'stack-schema-'));
 	try {
-		const copy = join(root, 'packages', 'stack');
+		const copy = join(root, 'packages', 'canon');
 		const source = join(SCHEMA_PATH, '..');
 		cpSync(join(source, 'canon'), join(copy, 'canon'), { recursive: true });
 		cpSync(join(source, 'package.json'), join(copy, 'package.json'));
