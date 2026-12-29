@@ -98,9 +98,9 @@ secret does nothing: [Variables and secrets](#variables-and-secrets).
 
 `alxwlw-stack-bot` belongs to the author of this canon, and only the author issues its private key. Without the key,
 apply a release by hand: `bunx @alxwlw/canon@<version> sync` runs the sync of that version, which also moves the entry
-of the canon in the `dev` catalog; then, in a repository with a `package.json`, run `proto install` and `pnpm install`,
-as a [sync pull request](https://github.com/alxwlw/stack/blob/main/docs/cli.md#sync-pull-request) does. For a rollout
-of your own, make [a canon of your own](https://github.com/alxwlw/stack/blob/main/docs/canon-author.md).
+of the canon in the `dev` catalog. The steps that a sync pull request takes after the sync and before its commit are
+yours to run by hand: [Sync pull request](https://github.com/alxwlw/stack/blob/main/docs/cli.md#sync-pull-request). For
+a rollout of your own, make [a canon of your own](https://github.com/alxwlw/stack/blob/main/docs/canon-author.md).
 
 ## Profiles and groups
 
