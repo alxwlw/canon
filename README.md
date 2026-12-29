@@ -195,7 +195,7 @@ This README holds no version of yamllint and markdownlint-cli2: take it from the
 hand](https://github.com/alxwlw/stack/blob/main/docs/rules.md#running-the-tools-by-hand)). PYYAML_VERSION and
 PATHSPEC_VERSION are in the [yamllint module of the
 engine](https://github.com/alxwlw/stack/blob/main/packages/engine/src/guardrails-yamllint.ts) that the run used: for a
-release made from alxwlw/canon, the engine version that its `@alxwlw/canon` pins. The file lies in
+release made from alxwlw/canon, the engine version that the canon package of that release pins. The file lies in
 `packages/engine/src/` of alxwlw/stack; up to 1.19.0 it lay in `packages/stack/src/`.
 
 ### Holding a difference

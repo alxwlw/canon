@@ -24,7 +24,7 @@ function findings(file: string, text: string): string[] {
 	return text
 		.split('\n')
 		.flatMap((line, i) =>
-			/(?<![\w@/-])@alxwlw\/stack(?![\w-])/.test(line) ? [`${file}:${i + 1}`] : [],
+			/(?<![\w@-])@alxwlw\/stack(?![\w-])/.test(line) ? [`${file}:${i + 1}`] : [],
 		);
 }
 
@@ -43,12 +43,15 @@ describe('прежнее имя пакета', () => {
 				[
 					`package: '${FORMER}'`,
 					`bunx ${FORMER}@1.2.3`,
+					`node_modules/${FORMER}/schema.json`,
+					`npmjs.com/package/${FORMER}`,
 					`${FORMER}-engine`,
+					`node_modules/${FORMER}-engine/src/x.ts`,
 					'alxwlw/stack/.github/workflows/sync.yml@v1',
 					'@alxwlw/canon',
 				].join('\n'),
 			),
-		).toStrictEqual(['x:1', 'x:2']);
+		).toStrictEqual(['x:1', 'x:2', 'x:3', 'x:4']);
 	});
 
 	test('прежнего имени пакета в репозитории нет', () => {
