@@ -7,12 +7,10 @@ import { expect, test } from 'bun:test';
 import { parse as parseYaml } from 'yaml';
 
 import { OWNER_SOURCE } from '../packages/stack/src/testkit-owner.ts';
-import { declaresWorkflowCall } from './testkit-calls.ts';
-import { describeProduct, productDir, readProduct } from './testkit-product.ts';
 
-// Настройка потребителя — `vars.*` и `secrets.*` канонных workflow и reusable workflow стека: их зовут не
-// только канон-файлы, но и свой вызов потребителя. Таблица README перечисляет их руками, поэтому сверяется в
-// обе стороны.
+// Настройка потребителя — `vars.*` и `secrets.*`, которые читают workflow-файлы канона. Таблица README перечисляет
+// их руками, поэтому сверяется в обе стороны. То, что reusable workflow берут из настроек сами, описано и
+// проверяется в alxwlw/stack.
 
 type Workflow = {
 	on?: { workflow_call?: { secrets?: Record<string, unknown> } | null } | string | string[] | null;
@@ -39,21 +37,12 @@ function settingsOf(text: string): string[] {
 
 const CANON = OWNER_SOURCE.entries.filter((e) => WORKFLOW_FILE.test(e.dest)).map((e) => e.content);
 
-// Reusable workflow продукта: пути от корня alxwlw/stack.
-function reusableWorkflows(): string[] {
-	const cwd = productDir();
-	if (cwd === null) throw new Error('STACK_PRODUCT_DIR is not set: see scripts/product.sh');
-	return [...new Bun.Glob('.github/workflows/*.{yml,yaml}').scanSync({ cwd })]
-		.filter((path) => declaresWorkflowCall((parseYaml(readProduct(path)) as Workflow).on))
-		.toSorted();
-}
-
 // Строки таблицы раздела «Variables and secrets»: вид из второй ячейки, по записи на каждую часть первой
 // ячейки между запятыми, в обратных кавычках она или нет; пустая ячейка даёт запись с пустым именем.
 // Повторы не схлопываются: имя, названное в таблице дважды, — расхождение.
 function readmeSettings(): string[] {
 	const section = readFileSync(join(ROOT, 'README.md'), 'utf8')
-		.split('\n### Variables and secrets\n')[1]
+		.split('\n## Variables and secrets\n')[1]
 		?.split(/\n##/)[0];
 	if (section === undefined) throw new Error('README: нет раздела «Variables and secrets»');
 	const rows = section.split('\n').filter((line) => line.startsWith('|'));
@@ -68,27 +57,11 @@ function readmeSettings(): string[] {
 		.toSorted();
 }
 
-describeProduct('README против workflow продукта', () => {
-	test('README: таблица «Variables and secrets» называет ровно то, что читают канонные и reusable workflow', () => {
-		const reusable = reusableWorkflows().map((path) => readProduct(path));
-		const read = [...new Set([...CANON, ...reusable].flatMap(settingsOf))].toSorted();
-		expect(readmeSettings()).toStrictEqual(read);
-	});
-
-	test('обход видит восемь reusable workflow', () => {
-		expect(reusableWorkflows()).toStrictEqual(
-			[
-				'canon-publish-registry.yml',
-				'canon-publish.yml',
-				'canon-rollout.yml',
-				'check.yml',
-				'gates.yml',
-				'renovate-post-sync.yml',
-				'renovate.yml',
-				'sync.yml',
-			].map((f) => `.github/workflows/${f}`),
-		);
-	});
+test('README: таблица «Variables and secrets» называет ровно то, что читают файлы канона', () => {
+	const read = [...new Set(CANON.flatMap(settingsOf))].toSorted();
+	// Сломанный отбор файлов дал бы пустой список, и пустая таблица прошла бы.
+	expect(read.length).toBeGreaterThan(0);
+	expect(readmeSettings()).toStrictEqual(read);
 });
 
 test('`settingsOf`: комментарий и секрет вызова — не настройки', () => {
