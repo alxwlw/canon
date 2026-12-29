@@ -8,7 +8,7 @@ import { expect, test } from 'bun:test';
 
 import { loadCanon, OWNER_CANON, OWNER_DEPS, OWNER_SOURCE } from './testkit-owner.ts';
 
-test('настоящий канон: три пакета канона в версии stack, движок и repo-rules — в версии из dependencies', () => {
+test('настоящий канон: три пакета канона в версии канона, движок и repo-rules — в версии из dependencies', () => {
 	const v = OWNER_SOURCE.manifest.version;
 	const own = loadCanon({ profile: 'node', with: [], exceptions: [] }).ownPackages;
 	expect(Object.fromEntries(own.map((p) => [p.name, p.version]))).toStrictEqual({
