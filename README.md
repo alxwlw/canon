@@ -1175,13 +1175,18 @@ no service name.
 ## CI
 
 `alxwlw/stack/.github/actions/setup@v1` installs the toolchain pinned in `.prototools` (via
-`moonrepo/setup-toolchain`) and runs `pnpm install --frozen-lockfile` unless `install: false`.
+`titon/setup-toolchain`) and runs `pnpm install --frozen-lockfile` unless `install: false`.
 
 The proto version comes from the `proto = "x.y.z"` line of the repository-root `.prototools`, which
-`setup-toolchain` does not read by itself. Only an exact version counts (`0.65.0`, `1.0.0-rc.1`): any other
+`setup-toolchain` does not read by itself. Only an exact version counts (`0.65.3`, `1.0.0-rc.1`): any other
 value (`0.65`, `latest`) gets a warning in the log, and the version is then picked as without the line.
 Without the line `setup-toolchain` picks it: the `proto.version` of a moon toolchain config if there is one,
 the latest release otherwise.
+
+moonrepo became titon, and `ghcr.io/moonrepo`, where older versions take their plugins, answers 403. So the
+action installs proto 0.65.3 in place of 0.57.0 to 0.65.2, with a notice in the log, and sets
+`MOON_PLUGINS_USE_URL_DIST=true` for the job unless the job sets it: moon 2.3.1 to 2.6.10 then downloads the
+plugins of its toolchains from GitHub releases.
 
 `git-identity: 'true'` is for a job that makes commits, in its tests for instance: git gets the user name
 `ci`, the email `ci@example.invalid` and `main` as the default branch. The default is `'false'`.
