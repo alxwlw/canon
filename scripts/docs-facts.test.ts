@@ -10,6 +10,8 @@ import { expect, test } from 'bun:test';
 import JSON5 from 'json5';
 import { parse as parseYaml } from 'yaml';
 
+import { anchorsOf } from '../tests/testkit-stack-links.ts';
+
 const ROOT = join(import.meta.dir, '..');
 const read = (...path: string[]): string => readFileSync(join(ROOT, ...path), 'utf8');
 const README = read('README.md');
@@ -28,6 +30,79 @@ const paragraphs = (text: string): string[] => text.split(/\n\s*\n/);
 // Сайт берёт заголовок страницы продукта из H1: `# stack` назвал бы её так же, как страницу движка.
 test('README начинается с имени продукта сайта canon', () => {
 	expect(README.split('\n')[0]).toBe('# canon');
+});
+
+// Первый экран обоих репозиториев один: эти строки дословно стоят и в README alxwlw/stack.
+test('сразу под заголовком README таблица двух репозиториев, дословно', () => {
+	const [, blank, ...rest] = README.split('\n');
+	expect(blank).toBe('');
+	expect(
+		rest.slice(0, rest.indexOf('')).map((line) =>
+			line
+				.split('|')
+				.slice(1, -1)
+				.map((cell) => cell.trim().replace(/^-+$/, '---')),
+		),
+	).toStrictEqual([
+		['Repository', 'What it is', 'Go there to'],
+		['---', '---', '---'],
+		[
+			'`alxwlw/stack`',
+			'the tool: the engine, shared workflows and actions',
+			'fix or learn how sync, check and CI work, make your own canon',
+		],
+		[
+			'`alxwlw/canon`',
+			"the content: versions, rules and files of the author's repositories",
+			'bump a version, change a rule or a shared file',
+		],
+	]);
+});
+
+// Механизмы описаны в alxwlw/stack рядом с кодом: второе их описание здесь разошлось бы с первым.
+test('в README нет разделов о механизмах движка и его workflow', () => {
+	const titles = [...README.matchAll(/^#{2,3} (.+)$/gm)].map((match) => match[1]);
+	expect(titles).toContain('Profiles and groups');
+	const moved = ['Gates', 'Service containers', 'Another canon', 'Exceptions', 'Guardrails'];
+	expect(titles.filter((title) => moved.includes(title ?? ''))).toStrictEqual([]);
+});
+
+// Эти адреса стоят в файлах, уже скопированных потребителям: переименованный раздел оборвал бы их.
+test('якоря, на которые ссылаются файлы канона, есть в README', () => {
+	const addressed = ['deploy-env.sh', 'healthcheck.mjs'].map((name) => {
+		const dir = name === 'deploy-env.sh' ? ['scripts', 'ci'] : ['scripts'];
+		const text = read('packages', 'stack', 'canon', 'files', ...dir, name);
+		return /https:\/\/github\.com\/alxwlw\/canon#([\w-]+)/.exec(text)?.[1];
+	});
+	expect(addressed).toStrictEqual(['environment-branch', 'readiness-key']);
+	const anchors = anchorsOf(README);
+	expect(addressed.filter((anchor) => !anchors.has(anchor ?? ''))).toStrictEqual([]);
+	// Второй заголовок с тем же именем получил бы якорь `-1`, а адрес из файлов увёл бы к тому, что выше.
+	expect(addressed.filter((anchor) => anchors.has(`${anchor}-1`))).toStrictEqual([]);
+});
+
+// Без этих секретов прогоны workflow, записанных первым sync, падают: шаги Quick start обязаны их называть.
+test('раздел Quick start называет секреты workflow синхронизации и Renovate', () => {
+	const quickStart = section(README, '## Quick start');
+	for (const file of ['workflow-stack-sync.yml', 'workflow-renovate.yml']) {
+		const workflow = read('packages', 'stack', 'canon', 'files', file);
+		const secrets = [...workflow.matchAll(/\$\{\{ *secrets\.(\w+)/g)].map((match) => match[1]);
+		expect(secrets.length).toBeGreaterThan(0);
+		expect(secrets.filter((name) => !quickStart.includes(`\`${name}\``))).toStrictEqual([]);
+	}
+});
+
+// Термины только о каноне владельца: из глоссария alxwlw/stack они убраны.
+test('раздел Terms определяет пять терминов канона, у каждого строка Avoid', () => {
+	const terms = paragraphs(section(README, '## Terms')).filter((p) => p.startsWith('**'));
+	expect(terms.map((term) => /^\*\*([^*]+)\*\*:/.exec(term)?.[1])).toStrictEqual([
+		'Environment branch',
+		'Readiness key',
+		'Bundle',
+		'Fixture',
+		'Dogfood test',
+	]);
+	expect(terms.filter((term) => !term.includes('\n_Avoid_: '))).toStrictEqual([]);
 });
 
 test('пакетов репозитория три, и документы не называют пять', () => {

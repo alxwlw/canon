@@ -1,8 +1,12 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 
 import { expect, test } from 'bun:test';
+
+import { productDir, readProduct } from '../tests/testkit-product.ts';
+import { anchorsOf, markdownFiles, stackLinks } from '../tests/testkit-stack-links.ts';
 
 const ROOT = join(import.meta.dir, '..');
 const SELF = relative(ROOT, import.meta.path);
@@ -102,3 +106,66 @@ test('каждая ссылка «docs/release.md, «раздел»» назыв
 	// Контроль: без ссылок тест прошёл бы вхолостую.
 	expect(checked).toBeGreaterThan(0);
 });
+
+test('каждый якорь внутри markdown-файла называет его заголовок', () => {
+	const broken: string[] = [];
+	let checked = 0;
+	for (const [file, text] of markdownFiles(ROOT)) {
+		const anchors = anchorsOf(text);
+		for (const [, anchor = ''] of text.matchAll(/\]\(#([^)\s]*)\)/g)) {
+			checked += 1;
+			if (!anchors.has(anchor)) broken.push(`${file}: #${anchor}`);
+		}
+	}
+	expect(broken).toStrictEqual([]);
+	// Контроль: без ссылок тест прошёл бы вхолостую.
+	expect(checked).toBeGreaterThan(0);
+});
+
+test('якоря заголовков: как на GitHub, повтор получает номер, блок кода — не заголовки', () => {
+	const text = [
+		'# A `b` c.d, e_f-g',
+		'## [Link](https://example.com) text',
+		'## Twice',
+		'### Twice',
+		'```bash',
+		'# comment',
+		'```',
+	].join('\n');
+	expect([...anchorsOf(text)]).toStrictEqual(['a-b-cd-e_f-g', 'link-text', 'twice', 'twice-1']);
+});
+
+test('ссылка на alxwlw/stack: файл и заголовок сверяются с каталогом продукта', () => {
+	const dir = mkdtempSync(join(tmpdir(), 'stack-links-'));
+	try {
+		writeFileSync(join(dir, 'x.md'), '# Title\n\n## Part one\n');
+		const at = 'https://github.com/alxwlw/stack/blob/main/';
+		const text = `[a](${at}x.md) [b](${at}x.md#part-one) [c](${at}x.md#gone) [d](${at}y.md)`;
+		expect(stackLinks(dir, [['R.md', text]])).toStrictEqual({
+			checked: 4,
+			broken: ['R.md: x.md#gone', 'R.md: y.md'],
+		});
+	} finally {
+		rmSync(dir, { recursive: true, force: true });
+	}
+});
+
+// CI берёт продукт по тегу v1, а v1 — движок 1.28.4, выпущенный до этих документов: сверять там не с чем.
+function skipReason(): string | null {
+	if (productDir() === null) return 'без STACK_PRODUCT_DIR';
+	const { version } = JSON.parse(readProduct('packages/engine/package.json')) as {
+		version: string;
+	};
+	return version === '1.28.4' ? 'продукт — движок 1.28.4, этих документов в нём ещё нет' : null;
+}
+
+const skipped = skipReason();
+
+test.skipIf(skipped !== null)(
+	`ссылки на alxwlw/stack ведут в файлы и заголовки продукта${skipped === null ? '' : ` (пропущен: ${skipped})`}`,
+	() => {
+		const found = stackLinks(productDir() ?? '', markdownFiles(ROOT));
+		expect(found.broken).toStrictEqual([]);
+		expect(found.checked).toBeGreaterThan(0);
+	},
+);
