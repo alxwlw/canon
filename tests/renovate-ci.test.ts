@@ -91,7 +91,7 @@ describeProduct(
 describe('подключение', () => {
 	test('renovate каждый день — у канона и у себя одно расписание', () => {
 		for (const f of [
-			'packages/stack/canon/files/workflow-renovate.yml',
+			'packages/canon/canon/files/workflow-renovate.yml',
 			'.github/workflows/renovate-self.yml',
 		]) {
 			const wf = parseYaml(readFileSync(join(ROOT, f), 'utf8'));

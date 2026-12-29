@@ -6,7 +6,7 @@ import { PROTO_GUARDRAIL_TOOLS } from '@alxwlw/stack-engine/internal/guardrails-
 import { describe, expect, test } from 'bun:test';
 import JSON5 from 'json5';
 
-import { canonBundles } from '../packages/stack/src/testkit-owner.ts';
+import { canonBundles } from '../packages/canon/src/testkit-owner.ts';
 
 const ROOT = join(import.meta.dir, '..');
 // Без тега: #v1 появится с первым релизом этого репозитория.
@@ -67,7 +67,7 @@ test('свой renovate.json5: пакеты канона и ссылки на п
 	expect(off).toHaveLength(1);
 	// Точный список: движок и repo-rules здесь поднимает бот, '!имя' отменил бы отключение.
 	expect(off[0]?.matchPackageNames).toStrictEqual([
-		'@alxwlw/stack',
+		'@alxwlw/canon',
 		'@alxwlw/oxlint-config',
 		'@alxwlw/tsconfig',
 		'alxwlw/stack',
@@ -99,24 +99,24 @@ test('свой renovate.json5: движок и repo-rules — одна груп�
 test('свой renovate.json5: proto видит канон-prototools, jsonata — catalogs.json', () => {
 	expect(
 		(ownRenovate.proto?.managerFilePatterns ?? []).some((p) =>
-			hits(p, 'packages/stack/canon/files/prototools'),
+			hits(p, 'packages/canon/canon/files/prototools'),
 		),
 	).toBe(true);
 	const jsonata = (ownRenovate.customManagers ?? []).find((c) => c.customType === 'jsonata');
 	expect(
-		(jsonata?.managerFilePatterns ?? []).some((p) => hits(p, 'packages/stack/canon/catalogs.json')),
+		(jsonata?.managerFilePatterns ?? []).some((p) => hits(p, 'packages/canon/canon/catalogs.json')),
 	).toBe(true);
 });
 
 test('свой renovate.json5: канон и корень — одна группа canon pins', () => {
 	const group = (ownRenovate.packageRules ?? []).find((r) => r.groupName === 'canon pins');
 	const files = [
-		'packages/stack/canon/files/prototools',
-		'packages/stack/canon/catalogs.json',
+		'packages/canon/canon/files/prototools',
+		'packages/canon/canon/catalogs.json',
 		'.prototools',
 		'pnpm-workspace.yaml',
 		'package.json',
-		'packages/stack/package.json',
+		'packages/canon/package.json',
 	];
 	// Точный список: путь к файлу, которого здесь нет, не остаётся незамеченным.
 	expect(group?.matchFileNames).toStrictEqual(files);
@@ -187,7 +187,7 @@ test('renovate.json5: typescript не поднимается на ночные �
 describe('renovate.json5: версии инструментов guardrails', () => {
 	const managers = (ownRenovate.customManagers ?? []).filter((c) => c.customType === 'regex');
 	const read = (f: string) => readFileSync(join(ROOT, f), 'utf8');
-	const prototoolsFiles = ['packages/stack/canon/files/prototools', '.prototools'];
+	const prototoolsFiles = ['packages/canon/canon/files/prototools', '.prototools'];
 	// Renovate читает '/regex/' как RE2; именованные группы и классы здесь общие с JS.
 	const toRegExp = (s: string) => new RegExp(s, 'g');
 	const covers = (c: { managerFilePatterns?: string[] }, f: string) =>
@@ -200,7 +200,7 @@ describe('renovate.json5: версии инструментов guardrails', () 
 			expect(found).toHaveLength(1);
 			const c = found[0];
 			expect(c?.datasourceTemplate).toBe('github-releases');
-			const plugin = read(`packages/stack/canon/files/proto-plugins/${tool}.toml`);
+			const plugin = read(`packages/canon/canon/files/proto-plugins/${tool}.toml`);
 			const gitUrl = /^git-url\s*=\s*"https:\/\/github\.com\/([^"]+)"/m.exec(plugin)?.[1];
 			expect(gitUrl).toBeDefined();
 			expect(c?.packageNameTemplate).toBe(gitUrl);
@@ -224,7 +224,7 @@ describe('renovate.json5: версии инструментов guardrails', () 
 // regex-менеджер читает блок pin правила action-input-pin; тест читает настоящий файл настроек, а прочие образцы
 // строит сам.
 describe('renovate.json5: версия foundry в настройках канона', () => {
-	const SETTINGS = 'packages/stack/canon/settings.json';
+	const SETTINGS = 'packages/canon/canon/settings.json';
 	const FOUNDRY_ACTION = 'foundry-rs/foundry-toolchain';
 	const found = (ownRenovate.customManagers ?? []).filter((c) => c.depNameTemplate === 'foundry');
 	const manager = found[0];

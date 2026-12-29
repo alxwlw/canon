@@ -18,14 +18,14 @@
 	osvVulnerabilityAlerts: true,
 	proto: {
 		// Дополняет '**/.prototools' по умолчанию: канон-файл назван без точки.
-		managerFilePatterns: ['/^packages/stack/canon/files/prototools$/'],
+		managerFilePatterns: ['/^packages/canon/canon/files/prototools$/'],
 	},
 	customManagers: [
 		{
 			customType: 'jsonata',
 			description: 'Каталоги канона: { <каталог>: { <пакет>: <точная версия> } }',
 			fileFormat: 'json',
-			managerFilePatterns: ['/^packages/stack/canon/catalogs\\.json$/'],
+			managerFilePatterns: ['/^packages/canon/canon/catalogs\\.json$/'],
 			matchStrings: ['*.$each(function($v, $k) { { "depName": $k, "currentValue": $v } })'],
 			datasourceTemplate: 'npm',
 			versioningTemplate: 'npm',
@@ -37,7 +37,7 @@
 		{
 			customType: 'regex',
 			description: 'Пин actionlint в prototools: релизы rhysd/actionlint на GitHub',
-			managerFilePatterns: ['/^packages/stack/canon/files/prototools$/', '/^\\.prototools$/'],
+			managerFilePatterns: ['/^packages/canon/canon/files/prototools$/', '/^\\.prototools$/'],
 			matchStrings: ['(?:^|\\n)actionlint\\s*=\\s*"(?<currentValue>\\d[^"]*)"'],
 			depNameTemplate: 'actionlint',
 			datasourceTemplate: 'github-releases',
@@ -47,7 +47,7 @@
 		{
 			customType: 'regex',
 			description: 'Пин shellcheck в prototools: релизы koalaman/shellcheck на GitHub',
-			managerFilePatterns: ['/^packages/stack/canon/files/prototools$/', '/^\\.prototools$/'],
+			managerFilePatterns: ['/^packages/canon/canon/files/prototools$/', '/^\\.prototools$/'],
 			matchStrings: ['(?:^|\\n)shellcheck\\s*=\\s*"(?<currentValue>\\d[^"]*)"'],
 			depNameTemplate: 'shellcheck',
 			datasourceTemplate: 'github-releases',
@@ -57,7 +57,7 @@
 		{
 			customType: 'regex',
 			description: 'Пин gitleaks в prototools: релизы gitleaks/gitleaks на GitHub',
-			managerFilePatterns: ['/^packages/stack/canon/files/prototools$/', '/^\\.prototools$/'],
+			managerFilePatterns: ['/^packages/canon/canon/files/prototools$/', '/^\\.prototools$/'],
 			matchStrings: ['(?:^|\\n)gitleaks\\s*=\\s*"(?<currentValue>\\d[^"]*)"'],
 			depNameTemplate: 'gitleaks',
 			datasourceTemplate: 'github-releases',
@@ -67,7 +67,7 @@
 		{
 			customType: 'regex',
 			description: 'Пин hadolint в prototools: релизы hadolint/hadolint на GitHub',
-			managerFilePatterns: ['/^packages/stack/canon/files/prototools$/', '/^\\.prototools$/'],
+			managerFilePatterns: ['/^packages/canon/canon/files/prototools$/', '/^\\.prototools$/'],
 			matchStrings: ['(?:^|\\n)hadolint\\s*=\\s*"(?<currentValue>\\d[^"]*)"'],
 			depNameTemplate: 'hadolint',
 			datasourceTemplate: 'github-releases',
@@ -79,7 +79,7 @@
 		{
 			customType: 'regex',
 			description: 'Версия foundry в настройках канона: релизы foundry-rs/foundry на GitHub',
-			managerFilePatterns: ['/^packages/stack/canon/settings\\.json$/'],
+			managerFilePatterns: ['/^packages/canon/canon/settings\\.json$/'],
 			matchStrings: [
 				'"foundry-rs/foundry-toolchain"[^{}]*"version":\\s*"(?<currentValue>\\d+\\.\\d+\\.\\d+)"',
 			],
@@ -98,7 +98,7 @@
 		{
 			description: 'Пакеты канона и ссылки на продукт и на себя: версии пакетов ставит релиз (stack-engine sync-version), v1 двигают релизы продукта и канона',
 			matchPackageNames: [
-				'@alxwlw/stack',
+				'@alxwlw/canon',
 				'@alxwlw/oxlint-config',
 				'@alxwlw/tsconfig',
 				'alxwlw/stack',
@@ -110,12 +110,12 @@
 			description: 'Одна группа на класс обновления: minor/patch и major идут отдельными ветками, каждая сдвигает зависимость во всех местах сразу — dogfood требует, чтобы канон и корень совпадали',
 			groupName: 'canon pins',
 			matchFileNames: [
-				'packages/stack/canon/files/prototools',
-				'packages/stack/canon/catalogs.json',
+				'packages/canon/canon/files/prototools',
+				'packages/canon/canon/catalogs.json',
 				'.prototools',
 				'pnpm-workspace.yaml',
 				'package.json',
-				'packages/stack/package.json',
+				'packages/canon/package.json',
 			],
 		},
 		// Стоит после canon pins: последнее совпавшее правило задаёт groupName.
@@ -129,7 +129,7 @@
 			// ветка несла бы только часть мест движка.
 			minimumReleaseAge: '1 day',
 		},
-		// Связки — packages/stack/canon/bundles.json: groupName правила — 'bundle <имя записи>', matchPackageNames — её match; сверяет tests/renovate-self.test.ts.
+		// Связки — packages/canon/canon/bundles.json: groupName правила — 'bundle <имя записи>', matchPackageNames — её match; сверяет tests/renovate-self.test.ts.
 		{
 			description: 'Связка OpenTelemetry: пакеты пинят друг друга точно, мажор и минор идут одной веткой — иначе у потребителя две копии',
 			matchPackageNames: ['@opentelemetry/**'],

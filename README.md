@@ -46,19 +46,19 @@ for that exact stack.
 
 ## Packages
 
-This repository releases three of them, `@alxwlw/stack`, `@alxwlw/oxlint-config` and `@alxwlw/tsconfig`, in lockstep:
+This repository releases three packages, `@alxwlw/canon`, `@alxwlw/oxlint-config` and `@alxwlw/tsconfig`, in lockstep:
 they always share one version number. The engine (`@alxwlw/stack-engine`) and `@alxwlw/repo-rules` come from
 [alxwlw/stack](https://github.com/alxwlw/stack), with a version row of their own. The canon holds them at an exact
 version, so a fix of the engine reaches a consumer through two releases: one of the engine, then one of the canon.
 
 | Package                 | What it ships                                                                                                                                                                                                                          |
 | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@alxwlw/stack`         | The `stack` CLI (`init`, `sync`, `check`) and the canon file/catalog sources it syncs                                                                                                                                                  |
+| `@alxwlw/canon`         | The `stack` CLI (`init`, `sync`, `check`) and the canon file/catalog sources it syncs                                                                                                                                                  |
 | `@alxwlw/oxlint-config` | oxlint presets — `base`, `node`, `nest`, `react`, `next`, plus the `library` overlay — plus an in-house `stack` JS plugin; an object entry with the same presets and two [rule layers](./packages/oxlint-config/README.md#rule-layers) |
 | `@alxwlw/tsconfig`      | TypeScript 7 `tsconfig` presets — `base`, `node`, `library`, `react`, `refs`, `nest`, `bun`                                                                                                                                            |
 
 `@alxwlw/oxlint-config` and `@alxwlw/tsconfig` also work standalone — see each package's own README.
-`@alxwlw/stack` is what wires all of it into a repo and keeps it there. It depends on the engine, so a consumer does
+`@alxwlw/canon` is what wires all of it into a repo and keeps it there. It depends on the engine, so a consumer does
 not install it.
 
 To make a canon of your own, read [Your own canon](https://github.com/alxwlw/stack/blob/main/docs/canon-author.md).
@@ -71,7 +71,7 @@ repository](#the-first-sync-of-an-existing-repository) first.
 In the root of a repository that has a `package.json`:
 
 ```bash
-pnpm add -D --save-catalog-name=dev @alxwlw/stack   # add -w in the root of a pnpm workspace
+pnpm add -D --save-catalog-name=dev @alxwlw/canon   # add -w in the root of a pnpm workspace
 npx stack init --profile node   # or contracts, infra
 npx stack sync
 pnpm install
@@ -84,7 +84,7 @@ or `pnpm exec`.
 
 `init` writes `.stack.jsonc`, `sync` seeds or updates the files and catalogs of the canon, and `check` writes nothing
 and exits with `1` when something has drifted: wire it into CI. A repository without `package.json` (the `infra`
-profile) installs nothing and runs the same commands as `bunx @alxwlw/stack`. What each command does, the config file,
+profile) installs nothing and runs the same commands as `bunx @alxwlw/canon`. What each command does, the config file,
 catalogs, copies of pins, exceptions and exit codes: [Commands and the config
 file](https://github.com/alxwlw/stack/blob/main/docs/cli.md).
 
@@ -92,8 +92,15 @@ To get later releases as pull requests, install the [`alxwlw-stack-bot`](https:/
 GitHub App on the repository, set its secrets `STACK_BOT_APP_ID` and `STACK_BOT_PRIVATE_KEY` at the repository or the
 organization level (without them the sync run fails), and merge the first sync into the default branch: see [Rollout to
 consumers](#rollout-to-consumers). The Renovate workflow that the same `sync` writes needs its own pair,
-`RENOVATE_APP_ID` and `RENOVATE_APP_PRIVATE_KEY`, or its run fails. With a private npm registry both also read
-`STACK_REGISTRY_TOKEN`: [Variables and secrets](#variables-and-secrets).
+`RENOVATE_APP_ID` and `RENOVATE_APP_PRIVATE_KEY`, or its run fails. With a private npm registry both also need the
+variable `STACK_REGISTRY` (the host of the registry) and the secret `STACK_REGISTRY_TOKEN`; without the variable the
+secret does nothing: [Variables and secrets](#variables-and-secrets).
+
+`alxwlw-stack-bot` belongs to the author of this canon, and only the author issues its private key. Without the key,
+apply a release by hand: `bunx @alxwlw/canon@<version> sync` runs the sync of that version, which also moves the entry
+of the canon in the `dev` catalog. The steps that a sync pull request takes after the sync and before its commit are
+yours to run by hand: [Sync pull request](https://github.com/alxwlw/stack/blob/main/docs/cli.md#sync-pull-request). For
+a rollout of your own, make [a canon of your own](https://github.com/alxwlw/stack/blob/main/docs/canon-author.md).
 
 ## Profiles and groups
 
@@ -129,16 +136,16 @@ npx stack init --profile node --with libs --with moon-tasks
 ```
 
 The `stack.yml` seed defines one `stack-check` task that every moon project inherits. It runs from the
-workspace root, where `.stack.jsonc` lives: `pnpm exec stack check`, or `bunx @alxwlw/stack check` on `infra`
+workspace root, where `.stack.jsonc` lives: `pnpm exec stack check`, or `bunx @alxwlw/canon check` on `infra`
 (no `package.json` there). `moon run <project>:stack-check` checks the repo once; `moon run :stack-check`
 repeats the same check for every project.
 
 ## What the canon pins
 
 The files with their profiles and groups are listed in
-[the manifest](packages/stack/canon/manifest.json), the versions in
-[the catalogs](packages/stack/canon/catalogs.json) and the rules with their parameters in
-[the settings](packages/stack/canon/settings.json).
+[the manifest](packages/canon/canon/manifest.json), the versions in
+[the catalogs](packages/canon/canon/catalogs.json) and the rules with their parameters in
+[the settings](packages/canon/canon/settings.json).
 
 ### Files and catalogs
 
@@ -195,7 +202,7 @@ This README holds no version of yamllint and markdownlint-cli2: take it from the
 hand](https://github.com/alxwlw/stack/blob/main/docs/rules.md#running-the-tools-by-hand)). PYYAML_VERSION and
 PATHSPEC_VERSION are in the [yamllint module of the
 engine](https://github.com/alxwlw/stack/blob/main/packages/engine/src/guardrails-yamllint.ts) that the run used: for a
-release made from alxwlw/canon, the engine version that its `@alxwlw/stack` pins. The file lies in
+release made from alxwlw/canon, the engine version that the canon package of that release pins. The file lies in
 `packages/engine/src/` of alxwlw/stack; up to 1.19.0 it lay in `packages/stack/src/`.
 
 ### Holding a difference
@@ -579,7 +586,7 @@ _Avoid_: deploy branch, release branch
 _Avoid_: heartbeat, health key
 
 **Bundle**:
-A set of catalog entries that pin each other exactly and must move together: the Renovate of the canon repository bumps them in one branch, major and minor alike, and inside each version group they share one version within each catalog. A bundle is a record of [the bundle list](packages/stack/canon/bundles.json) of the canon package: the glob patterns it matches (as in Renovate's `matchPackageNames`, no negation or regex), the names every catalog holding the bundle must have, and the groups of patterns with one version. Only the tests of the canon read it, against its catalogs and the Renovate config of its repository; it is not part of `Canon`.
+A set of catalog entries that pin each other exactly and must move together: the Renovate of the canon repository bumps them in one branch, major and minor alike, and inside each version group they share one version within each catalog. A bundle is a record of [the bundle list](packages/canon/canon/bundles.json) of the canon package: the glob patterns it matches (as in Renovate's `matchPackageNames`, no negation or regex), the names every catalog holding the bundle must have, and the groups of patterns with one version. Only the tests of the canon read it, against its catalogs and the Renovate config of its repository; it is not part of `Canon`.
 _Avoid_: group (a **Group** is a slice switched on through `with`), package family
 
 **Fixture**:
@@ -603,7 +610,7 @@ no long-lived npm token in CI), and a floating `v1` tag of this repository moves
 // package.json
 {
 	"devDependencies": {
-		"@alxwlw/stack": "catalog:dev",
+		"@alxwlw/canon": "catalog:dev",
 	},
 }
 ```
@@ -616,7 +623,7 @@ Renovate runs on this repo too (`.github/workflows/renovate-self.yml`, every day
 secrets). Unlike a consumer it does not extend the canon preset — moving the
 canon's pins is its job. The engine and `@alxwlw/repo-rules` move together in one PR, the `engine` group, a day after
 their release: a patch of it merges by itself once the checks are green, a minor waits for a person. One version lives in several places here: the canon
-(`packages/stack/canon/files/prototools`, `canon/catalogs.json`) and this repo's own toolchain
+(`packages/canon/canon/files/prototools`, `canon/catalogs.json`) and this repo's own toolchain
 (`.prototools`, `pnpm-workspace.yaml`, `package.json#packageManager`). Renovate moves each dependency in both
 places at once, because the dogfood tests fail when the root and the canon disagree: minor and patch bumps land in the `canon pins` PR, major bumps in their own `major-canon-pins` PR.
 A `canon pins` PR in which every update is a patch or a minor `devDependencies` bump is merged by Renovate itself (this repo extends the automerge preset);
@@ -637,14 +644,16 @@ repository where the [`alxwlw-stack-bot`](https://github.com/apps/alxwlw-stack-b
 workflow is active on the default branch; it runs `stack sync-pr` for the new version and, if anything changed, opens a
 PR on branch `stack/v<version>`. The first adoption is a PR you open yourself with `stack init` and `stack sync`. The
 run needs the secrets `STACK_BOT_APP_ID` and `STACK_BOT_PRIVATE_KEY` of that App ([Variables and
-secrets](#variables-and-secrets)).
+secrets](#variables-and-secrets)). Only the author of this canon issues the private key of the App, so a repository
+without it takes a release by hand ([Quick start](#quick-start)).
 
 A consumer picks the base of its sync with the repository variable `STACK_SYNC_BASE` (for a repo whose default branch
 only takes merges from another). A `stack:post-sync` script in the root `package.json` runs in the sync, so that
 regenerated files land in the same PR. STACK_SYNC_INSTALL is no longer read: the repository decides itself by having
 a root `package.json` or not. A consumer's copy of the sync workflow made before 1.12.0 still passes the variable as the
-`install` input on its first sync (`false` becomes `--no-install`), and that sync PR replaces the copy. Dispatching a
-version older than 1.11.0 fails with a usage error (exit code 2): it has no `sync-pr` command.
+`install` input on its first sync (`false` becomes `--no-install`), and that sync PR replaces the copy. The sync
+workflow runs `@alxwlw/canon`, which has no version older than 1.30.0: dispatching an older one fails with
+`No version matching` and changes nothing.
 
 How the rollout and the sync work: [Sync and
 rollout](https://github.com/alxwlw/stack/blob/main/docs/workflows.md#sync-and-rollout) and [Sync pull

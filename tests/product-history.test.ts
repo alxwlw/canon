@@ -19,7 +19,7 @@ import {
 	REMOVED_LINE,
 	rulesPrOrigin as prOriginRules,
 	violations,
-} from '../packages/stack/src/testkit-owner-acceptance.ts';
+} from '../packages/canon/src/testkit-owner-acceptance.ts';
 import { historyStep, historyStep as step } from './testkit-history.ts';
 import { describeProduct } from './testkit-product.ts';
 

@@ -8,7 +8,7 @@ explains the order. For what consumers see, read [README.md](../README.md), «Re
 ## Versioning
 
 The three packages under `packages/*` share one version, and so do their entries in
-`packages/stack/canon/catalogs.json`. A release is a tag `vX.Y.Z` on the commit that carries that
+`packages/canon/canon/catalogs.json`. A release is a tag `vX.Y.Z` on the commit that carries that
 version. Prerelease tags (`vX.Y.Z-rc.N`) are not supported. `publish.yml` publishes without `--tag`, and npm 11 refuses a
 prerelease version without one, so nothing is published.
 
@@ -26,7 +26,7 @@ own. This repository pins them to an exact version; a release here does not chan
 A change a consumer will notice ships with a file in `.changeset/`, in the same PR:
 
 ```bash
-pnpm changeset --minor @alxwlw/stack -m 'The canon gains the `foo` input.'
+pnpm changeset --minor @alxwlw/canon -m 'The canon gains the `foo` input.'
 ```
 
 - **Package**: the one whose behaviour changed. The other two get the same version through the `fixed`
@@ -121,7 +121,7 @@ once would load their shared runners enough to fail tests with a time limit.
 This repository is public, so the log carries counters only:
 `installations: 2, consumers: 3, dispatched: 3, failed: 0`. A run with `failed > 0` or with `consumers: 0` ends red.
 
-On the consumer side the sync workflow of alxwlw/stack runs `bunx @alxwlw/stack@X.Y.Z sync-pr`, and `stack sync-pr` opens the PR (see
+On the consumer side the sync workflow of alxwlw/stack runs `bunx @alxwlw/canon@X.Y.Z sync-pr`, and `stack sync-pr` opens the PR (see
 [README.md](../README.md), «Rollout to consumers»). If a consumer's runner sees the registry later than the publisher
 did, the run fails before anything is changed, with `No version matching "X.Y.Z" found` or a 404 on a tarball. Re-run
 that consumer with the command at the end of «After a release».
@@ -132,7 +132,8 @@ that consumer with the command at the end of «After a release».
 gh workflow run rollout.yml -f version=vX.Y.Z
 ```
 
-Runs the same rollout for a released version, without a publish: every consumer gets the dispatch, and a consumer that
+Runs the same rollout for a released version, 1.30.0 or later (`@alxwlw/canon` has no older one: a consumer's run
+fails with `No version matching` and changes nothing), without a publish: every consumer gets the dispatch, and a consumer that
 already has a sync PR of that version gets it updated. Give the name of the tag: with it the run waits for the automatic
 rollout of that release, if one is still going. A bare `X.Y.Z` is accepted too and does not wait.
 
@@ -195,7 +196,7 @@ While this repository has no `v1` tag, keep the release from rolling out by itse
 
 A new major of the canon gets its own floating tag (`v2`) and a new literal wherever `#v1` is written. Find the places
 with `git grep -n '#v1'`: the Renovate preset and the targets of the former addresses in
-`packages/stack/canon/settings.json` (`rules.renovate-preset`), the canon's Renovate seed, the comments of the presets
+`packages/canon/canon/settings.json` (`rules.renovate-preset`), the canon's Renovate seed, the comments of the presets
 in `renovate/`, the tests that pin the literal, the README and this file. Move the literal and the tag in the same
 release. `@v1` in the workflow files is the major of alxwlw/stack and follows its releases, not the canon's.
 
