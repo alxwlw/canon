@@ -651,8 +651,9 @@ A consumer picks the base of its sync with the repository variable `STACK_SYNC_B
 only takes merges from another). A `stack:post-sync` script in the root `package.json` runs in the sync, so that
 regenerated files land in the same PR. STACK_SYNC_INSTALL is no longer read: the repository decides itself by having
 a root `package.json` or not. A consumer's copy of the sync workflow made before 1.12.0 still passes the variable as the
-`install` input on its first sync (`false` becomes `--no-install`), and that sync PR replaces the copy. Dispatching a
-version older than 1.11.0 fails with a usage error (exit code 2): it has no `sync-pr` command.
+`install` input on its first sync (`false` becomes `--no-install`), and that sync PR replaces the copy. The sync
+workflow runs `@alxwlw/canon`, which has no version older than 1.30.0: dispatching an older one fails with
+`No version matching` and changes nothing.
 
 How the rollout and the sync work: [Sync and
 rollout](https://github.com/alxwlw/stack/blob/main/docs/workflows.md#sync-and-rollout) and [Sync pull

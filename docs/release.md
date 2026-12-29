@@ -132,7 +132,8 @@ that consumer with the command at the end of «After a release».
 gh workflow run rollout.yml -f version=vX.Y.Z
 ```
 
-Runs the same rollout for a released version, without a publish: every consumer gets the dispatch, and a consumer that
+Runs the same rollout for a released version, 1.30.0 or later (`@alxwlw/canon` has no older one: a consumer's run
+fails with `No version matching` and changes nothing), without a publish: every consumer gets the dispatch, and a consumer that
 already has a sync PR of that version gets it updated. Give the name of the tag: with it the run waits for the automatic
 rollout of that release, if one is still going. A bare `X.Y.Z` is accepted too and does not wait.
 
