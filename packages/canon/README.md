@@ -9,9 +9,10 @@ The canon is opinionated: pnpm workspaces, moon, proto, TypeScript 7, oxlint and
 ## Quick start
 
 ```bash
-pnpm add -D @alxwlw/canon
+pnpm add -D --save-catalog-name=dev @alxwlw/canon   # add -w in the root of a pnpm workspace
 npx stack init --profile node   # writes .stack.jsonc
 npx stack sync                  # seeds and updates the canon's files and catalogs
+pnpm install
 npx stack check                 # run this one in CI
 ```
 
@@ -26,8 +27,11 @@ repository has to keep different is held by an exception with its reason.
 
 ## Documentation
 
-- [Full guide](https://github.com/alxwlw/canon#readme): profiles, groups, exceptions, CI and the rollout of a
-  new version.
+- [Full guide](https://github.com/alxwlw/canon#readme): profiles and groups, what the canon pins, dependency
+  updates and releases.
+- [Commands and the config file](https://github.com/alxwlw/stack/blob/main/docs/cli.md), with exceptions;
+  [rule groups](https://github.com/alxwlw/stack/blob/main/docs/rules.md);
+  [workflows and actions](https://github.com/alxwlw/stack/blob/main/docs/workflows.md) for CI.
 - [Your own canon](https://github.com/alxwlw/stack/blob/main/docs/canon-author.md): the same tools with your files
   and your command.
 - [Site](https://alxwlw.com/docs/canon): the canon's README, its release page and the two preset READMEs as pages.

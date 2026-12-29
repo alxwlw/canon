@@ -198,7 +198,7 @@ describe('настоящий раннер', () => {
 	);
 
 	test(
-		'версия отчёта равна dependencies markdownlint-cli2 пакета stack',
+		'версия отчёта равна dependencies markdownlint-cli2 пакета канона',
 		() => {
 			const part = lint({
 				'.markdownlint-cli2.jsonc': '{ "globs": ["**/*.md"] }',

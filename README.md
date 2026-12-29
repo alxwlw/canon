@@ -46,7 +46,7 @@ for that exact stack.
 
 ## Packages
 
-This repository releases three of them, `@alxwlw/canon`, `@alxwlw/oxlint-config` and `@alxwlw/tsconfig`, in lockstep:
+This repository releases three packages, `@alxwlw/canon`, `@alxwlw/oxlint-config` and `@alxwlw/tsconfig`, in lockstep:
 they always share one version number. The engine (`@alxwlw/stack-engine`) and `@alxwlw/repo-rules` come from
 [alxwlw/stack](https://github.com/alxwlw/stack), with a version row of their own. The canon holds them at an exact
 version, so a fix of the engine reaches a consumer through two releases: one of the engine, then one of the canon.
@@ -92,8 +92,15 @@ To get later releases as pull requests, install the [`alxwlw-stack-bot`](https:/
 GitHub App on the repository, set its secrets `STACK_BOT_APP_ID` and `STACK_BOT_PRIVATE_KEY` at the repository or the
 organization level (without them the sync run fails), and merge the first sync into the default branch: see [Rollout to
 consumers](#rollout-to-consumers). The Renovate workflow that the same `sync` writes needs its own pair,
-`RENOVATE_APP_ID` and `RENOVATE_APP_PRIVATE_KEY`, or its run fails. With a private npm registry both also read
-`STACK_REGISTRY_TOKEN`: [Variables and secrets](#variables-and-secrets).
+`RENOVATE_APP_ID` and `RENOVATE_APP_PRIVATE_KEY`, or its run fails. With a private npm registry both also need the
+variable `STACK_REGISTRY` (the host of the registry) and the secret `STACK_REGISTRY_TOKEN`; without the variable the
+secret does nothing: [Variables and secrets](#variables-and-secrets).
+
+`alxwlw-stack-bot` belongs to the author of this canon, and only the author issues its private key. Without the key,
+apply a release by hand: `bunx @alxwlw/canon@<version> sync` runs the sync of that version, which also moves the entry
+of the canon in the `dev` catalog; then, in a repository with a `package.json`, run `proto install` and `pnpm install`,
+as a [sync pull request](https://github.com/alxwlw/stack/blob/main/docs/cli.md#sync-pull-request) does. For a rollout
+of your own, make [a canon of your own](https://github.com/alxwlw/stack/blob/main/docs/canon-author.md).
 
 ## Profiles and groups
 
@@ -637,7 +644,8 @@ repository where the [`alxwlw-stack-bot`](https://github.com/apps/alxwlw-stack-b
 workflow is active on the default branch; it runs `stack sync-pr` for the new version and, if anything changed, opens a
 PR on branch `stack/v<version>`. The first adoption is a PR you open yourself with `stack init` and `stack sync`. The
 run needs the secrets `STACK_BOT_APP_ID` and `STACK_BOT_PRIVATE_KEY` of that App ([Variables and
-secrets](#variables-and-secrets)).
+secrets](#variables-and-secrets)). Only the author of this canon issues the private key of the App, so a repository
+without it takes a release by hand ([Quick start](#quick-start)).
 
 A consumer picks the base of its sync with the repository variable `STACK_SYNC_BASE` (for a repo whose default branch
 only takes merges from another). A `stack:post-sync` script in the root `package.json` runs in the sync, so that

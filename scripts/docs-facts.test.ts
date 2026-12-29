@@ -288,3 +288,21 @@ test('site-docs.yml: rebuild — только на push в alxwlw/canon и бе�
 		rmSync(bin, { recursive: true, force: true });
 	}
 });
+
+// Секрет с токеном реестра без переменной с его хостом ничего не делает: называть их порознь нельзя.
+test('Quick start называет токен реестра вместе с переменной', () => {
+	const naming = paragraphs(section(README, '## Quick start')).filter((p) =>
+		p.includes('STACK_REGISTRY_TOKEN'),
+	);
+	expect(naming.length).toBeGreaterThan(0);
+	expect(naming.filter((p) => !p.includes('`STACK_REGISTRY`'))).toStrictEqual([]);
+});
+
+// Страницу npm читают вместо корневого README: без --save-catalog-name первый check потребителя красный.
+test('установка в README пакета та же, что в корневом', () => {
+	const install = (text: string): string[] =>
+		[...text.matchAll(/^pnpm add -D [^#\n]*/gm)].map((match) => match[0].trim());
+	const own = install(read('packages', 'canon', 'README.md'));
+	expect(own).toStrictEqual(['pnpm add -D --save-catalog-name=dev @alxwlw/canon']);
+	expect(own).toStrictEqual(install(README));
+});
