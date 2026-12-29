@@ -1189,9 +1189,10 @@ action installs proto 0.65.3 in place of 0.57.0 to 0.65.2, with a notice in the 
 plugins of its toolchains from GitHub releases.
 
 The variable works only where the job's environment reaches. For an image build that runs moon, put
-`ENV MOON_PLUGINS_USE_URL_DIST=true` in its Dockerfile. In a job without this action, or on a machine with an
-empty `~/.proto`, set the variable yourself. A `plugin:` address in `.moon/toolchains.yml` does not replace it:
-moon 2.6.10 also installs a proto of its own, and the plugin for that comes from the closed address.
+`ENV MOON_PLUGINS_USE_URL_DIST=true` in its Dockerfile. In a job without this action, or on a developer's
+machine, set the variable yourself and keep it set: a run without it asks the closed address again. A `plugin:`
+address in `.moon/toolchains.yml` does not replace it: moon 2.6.10 also installs a proto of its own, and the
+plugin for that comes from the closed address.
 
 `git-identity: 'true'` is for a job that makes commits, in its tests for instance: git gets the user name
 `ci`, the email `ci@example.invalid` and `main` as the default branch. The default is `'false'`.
