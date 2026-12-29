@@ -77,6 +77,19 @@ test('якоря, на которые ссылаются файлы канона
 	expect(addressed).toStrictEqual(['environment-branch', 'readiness-key']);
 	const anchors = anchorsOf(README);
 	expect(addressed.filter((anchor) => !anchors.has(anchor ?? ''))).toStrictEqual([]);
+	// Второй заголовок с тем же именем получил бы якорь `-1`, а адрес из файлов увёл бы к тому, что выше.
+	expect(addressed.filter((anchor) => anchors.has(`${anchor}-1`))).toStrictEqual([]);
+});
+
+// Без этих секретов прогоны workflow, записанных первым sync, падают: шаги Quick start обязаны их называть.
+test('раздел Quick start называет секреты workflow синхронизации и Renovate', () => {
+	const quickStart = section(README, '## Quick start');
+	for (const file of ['workflow-stack-sync.yml', 'workflow-renovate.yml']) {
+		const workflow = read('packages', 'stack', 'canon', 'files', file);
+		const secrets = [...workflow.matchAll(/\$\{\{ *secrets\.(\w+)/g)].map((match) => match[1]);
+		expect(secrets.length).toBeGreaterThan(0);
+		expect(secrets.filter((name) => !quickStart.includes(`\`${name}\``))).toStrictEqual([]);
+	}
 });
 
 // Термины только о каноне владельца: из глоссария alxwlw/stack они убраны.

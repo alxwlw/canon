@@ -65,6 +65,9 @@ To make a canon of your own, read [Your own canon](https://github.com/alxwlw/sta
 
 ## Quick start
 
+A repository that already has its own lint, format or dependency bot setup reads [The first sync of an existing
+repository](#the-first-sync-of-an-existing-repository) first.
+
 In the root of a repository that has a `package.json`:
 
 ```bash
@@ -86,9 +89,11 @@ catalogs, copies of pins, exceptions and exit codes: [Commands and the config
 file](https://github.com/alxwlw/stack/blob/main/docs/cli.md).
 
 To get later releases as pull requests, install the [`alxwlw-stack-bot`](https://github.com/apps/alxwlw-stack-bot)
-GitHub App on the repository and merge the first sync into its default branch: see
-[Rollout to consumers](#rollout-to-consumers). A repository that already has its own lint, format or dependency bot
-setup reads [The first sync of an existing repository](#the-first-sync-of-an-existing-repository) first.
+GitHub App on the repository, set its secrets `STACK_BOT_APP_ID` and `STACK_BOT_PRIVATE_KEY` at the repository or the
+organization level (without them the sync run fails), and merge the first sync into the default branch: see [Rollout to
+consumers](#rollout-to-consumers). The Renovate workflow that the same `sync` writes needs its own pair,
+`RENOVATE_APP_ID` and `RENOVATE_APP_PRIVATE_KEY`, or its run fails. With a private npm registry both also read
+`STACK_REGISTRY_TOKEN`: [Variables and secrets](#variables-and-secrets).
 
 ## Profiles and groups
 
@@ -138,25 +143,23 @@ The files with their profiles and groups are listed in
 ### Files and catalogs
 
 Some files are synced **verbatim** (the canon owns the content forever, e.g. `.prototools`, `.oxfmtrc.jsonc`); others
-are **seeded once** and then belong to the repo (`create-if-absent`, e.g. .gitleaks.toml, `.oxlintrc.json`). The
-oxlint seed is not written when the repo already has the config under another of its names, .oxlintrc.jsonc or
-`oxlint.config.{ts,mts}`: `sync` adds no second config next to it. A `.oxlintrc.json` seeded earlier stays where it is
-and is still checked.
+are **seeded once** and then belong to the repo (`create-if-absent`, e.g. .gitleaks.toml, `.oxlintrc.json`). The oxlint
+seed also counts .oxlintrc.jsonc and `oxlint.config.{ts,mts}` as names of its config ([Files and
+seeds](https://github.com/alxwlw/stack/blob/main/docs/cli.md#files-and-seeds)). A `.oxlintrc.json` seeded earlier stays
+where it is and is still checked.
 
-Every repo gets the `dev` catalog, and `libs` with that group; only the entries it refers to are written. To take one
-more package, write the reference into `package.json`, for example `"zod": "catalog:libs"` in a repo with the `libs`
-group, run `stack sync`, then `pnpm install`. A nested `pnpm-workspace.yaml` (a sample, a template) is not edited: give
-it its `libs` or `dev` entry by hand or from the `stack:post-sync` script, otherwise `pnpm install` there fails.
+The canon has two catalogs: `dev`, for every repository with a `pnpm-workspace.yaml`, and `libs`, for one that also has
+the `libs` group. Only the entries that a repository refers to are written
+([Catalogs](https://github.com/alxwlw/stack/blob/main/docs/cli.md#catalogs)).
 
-A seed stays under one check: it has to keep extending the canon. `check` reports `canon-not-extended` when one of
-these files is present but does not pull the canon in:
+This canon holds these seeds to extending it (`canon-not-extended`):
 
-| Seed                     | What it has to keep                                                                                                                                                                                                              |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| the gitleaks seed        | an `[extend]` table whose `path` is the canon ruleset file next to it, and no `useDefault = true` in that table: gitleaks refuses a config that sets both                                                                        |
-| `.oxlintrc.{json,jsonc}` | an `extends` entry inside `@alxwlw/oxlint-config/`, such as `./node_modules/@alxwlw/oxlint-config/node.jsonc`                                                                                                                    |
-| `oxlint.config.{ts,mts}` | a static import or re-export of `@alxwlw/oxlint-config` itself (not a subpath, not `import type`), such as `import { node } from '@alxwlw/oxlint-config'`. The check sees the import, not whether the preset gets into `extends` |
-| `tsconfig.options.json`  | an `extends` entry inside `@alxwlw/tsconfig/`, such as `@alxwlw/tsconfig/node.json`                                                                                                                                              |
+| Seed                     | What it has to keep                                                                                           |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| the gitleaks seed        | an `[extend]` table whose `path` is the canon ruleset file next to it                                         |
+| `.oxlintrc.{json,jsonc}` | an `extends` entry inside `@alxwlw/oxlint-config/`, such as `./node_modules/@alxwlw/oxlint-config/node.jsonc` |
+| `oxlint.config.{ts,mts}` | an import of `@alxwlw/oxlint-config` itself, such as `import { node } from '@alxwlw/oxlint-config'`           |
+| `tsconfig.options.json`  | an `extends` entry inside `@alxwlw/tsconfig/`, such as `@alxwlw/tsconfig/node.json`                           |
 
 When each of these files is read and how to hold the finding: [A seed keeps extending the
 canon](https://github.com/alxwlw/stack/blob/main/docs/cli.md#a-seed-keeps-extending-the-canon).
@@ -307,7 +310,9 @@ What the first `stack sync`, or the first sync-PR, of a repository with its own 
   `{ "catalog": "<name>", "name": "<package>", "rule": "catalog-source", "reason": "…" }` (an `overrides` entry is not
   held by it: fix it).
 - `sync` covers the canon's own packages in `minimumReleaseAgeExclude`; for a package of your own that you install on
-  the day it is released, a bare name there saves editing the entry at every release.
+  the day it is released, a bare name there saves editing the entry at every release: a written `minimumReleaseAge`
+  turns on the strict mode of pnpm by default, so a younger version is not installed unless it is listed ([Release
+  age](https://github.com/alxwlw/stack/blob/main/docs/cli.md#release-age)).
 - `check` goes red on `canon-not-extended` where the gitleaks seed, the oxlint config or `tsconfig.options.json` does
   not extend the canon, typically a gitleaks config that still says `useDefault = true` or a `tsconfig.options.json`
   that spells every option out. `sync` does not fix it: restore the link (for gitleaks, replace `useDefault = true`
@@ -630,7 +635,9 @@ it with the next release. Renovate checks npm versions this way, not the tools t
 A release pushes itself out. When `publish` succeeds, the canon dispatches its sync workflow, `stack-sync`, in every
 repository where the [`alxwlw-stack-bot`](https://github.com/apps/alxwlw-stack-bot) GitHub App is installed and that
 workflow is active on the default branch; it runs `stack sync-pr` for the new version and, if anything changed, opens a
-PR on branch `stack/v<version>`. The first adoption is a PR you open yourself with `stack init` and `stack sync`.
+PR on branch `stack/v<version>`. The first adoption is a PR you open yourself with `stack init` and `stack sync`. The
+run needs the secrets `STACK_BOT_APP_ID` and `STACK_BOT_PRIVATE_KEY` of that App ([Variables and
+secrets](#variables-and-secrets)).
 
 A consumer picks the base of its sync with the repository variable `STACK_SYNC_BASE` (for a repo whose default branch
 only takes merges from another). A `stack:post-sync` script in the root `package.json` runs in the sync, so that
