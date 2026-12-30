@@ -8,7 +8,8 @@ says otherwise, it wins over this section.
   `pnpm-workspace.yaml`, and in `libs` when `with` in `.stack.jsonc` names it. Do not raise these versions here: the next
   release of the canon does.
 - **Dependencies.** Before adding a package, look for it in the catalogs of `pnpm-workspace.yaml` and refer to the entry
-  that is there, `catalog:<name>`. A range for a package that the canon pins fails `stack check`.
+  that is there, `catalog:<name>`. In `dependencies` and `devDependencies` a range for a package that the canon pins
+  fails `stack check`: declare the package as the finding says and run `stack sync`, which adds the entry.
 - **Canon files.** `stack sync` overwrites `.prototools`, `.editorconfig`, `.oxfmtrc.jsonc` and the `stack-*` workflows,
   unless an exception holds them. Change them in the canon; if only this repository needs the change, add an exception
   with the reason.

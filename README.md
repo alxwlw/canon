@@ -182,7 +182,9 @@ The block stands between two markers in CLAUDE.md, or in AGENTS.md where that is
 neither, `sync` creates CLAUDE.md. The rest of the file stays yours, byte for byte, and you may move the block with its
 markers. A change between the markers is a finding of `check`, and `sync` restores the text.
 
-To decline the block, add an exception on the file that the finding names:
+To decline the block before the first `sync` brings it, an exception on the file that the finding names is enough. Once
+the block is in the file, delete it with its markers and add the exception in one change: next to a fresh block the
+exception alone is a `stale-exception` finding.
 
 ```jsonc
 // .stack.jsonc

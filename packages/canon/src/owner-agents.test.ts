@@ -3,7 +3,7 @@ import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { knownGroups, selectEntries } from '@alxwlw/stack-engine/internal/canon.ts';
-import { syncRepo } from '@alxwlw/stack-engine/internal/check.ts';
+import { checkRepo, syncRepo } from '@alxwlw/stack-engine/internal/check.ts';
 import { readStackConfig, type StackConfig } from '@alxwlw/stack-engine/internal/config.ts';
 import { markdownlintTool } from '@alxwlw/stack-engine/internal/guardrails-markdownlint.ts';
 import { BARE, git, gitRepo, isolateGitConfig } from '@alxwlw/stack-engine/internal/testkit.ts';
@@ -122,11 +122,11 @@ describe('репозиторий после sync', () => {
 		for (const d of dirs) rmSync(d, { recursive: true, force: true });
 	});
 
-	// Репозиторий с группой guardrails без файлов агентов: CLAUDE.md в нём пишет sync.
-	function synced(): string {
+	// Репозиторий без файлов агентов: CLAUDE.md в нём пишет sync.
+	function synced(groups: string[] = ['guardrails']): string {
 		const { dir, remote } = gitRepo({
 			...BARE,
-			'.stack.jsonc': '{ "profile": "node", "with": ["guardrails"] }\n',
+			'.stack.jsonc': `${JSON.stringify({ profile: 'node', with: groups })}\n`,
 		});
 		dirs.push(dir, remote);
 		const cfg = readStackConfig(dir, OWNER_SOURCE.settings);
@@ -134,6 +134,24 @@ describe('репозиторий после sync', () => {
 		expect(readFileSync(join(dir, 'CLAUDE.md'), 'utf8')).toContain('## Shared toolchain');
 		return dir;
 	}
+
+	test(
+		'отказ после sync: рядом со свежим блоком исключение лишнее, без блока — действует',
+		() => {
+			// Без guardrails: checkRepo здесь идёт без портов инструментов.
+			const dir = synced([]);
+			const cfg = readStackConfig(dir, OWNER_SOURCE.settings);
+			const exceptions = [{ file: 'CLAUDE.md', reason: 'свои инструкции' }];
+			const open = () =>
+				checkRepo(dir, loadCanon(cfg), exceptions)
+					.findings.filter((f) => !f.suppressedBy)
+					.map((f) => f.code);
+			expect(open()).toStrictEqual(['stale-exception']);
+			writeFileSync(join(dir, 'CLAUDE.md'), '# Own\n');
+			expect(open()).toStrictEqual([]);
+		},
+		TIMEOUT,
+	);
 
 	test(
 		'markdownlint с конфигом канона не находит в CLAUDE.md ничего',
