@@ -178,8 +178,8 @@ A coding agent reads the instruction file of a repository before it writes code.
 `sync` overwrites, what not to write (`any`, a promise nobody awaits, a disable comment without a reason) and what to run
 before a commit. Repositories of the `node` and `contracts` profiles get it; `infra` does not.
 
-The block stands between two markers in `CLAUDE.md`, or in `AGENTS.md` where that is the file the repository has; with
-neither, `sync` creates `CLAUDE.md`. The rest of the file stays yours, byte for byte, and you may move the block with its
+The block stands between two markers in CLAUDE.md, or in AGENTS.md where that is the file the repository has; with
+neither, `sync` creates CLAUDE.md. The rest of the file stays yours, byte for byte, and you may move the block with its
 markers. A change between the markers is a finding of `check`, and `sync` restores the text.
 
 To decline the block, add an exception on the file that the finding names:
