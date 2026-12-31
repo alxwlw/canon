@@ -190,7 +190,7 @@ type Workflow = {
 const workflow = (name: string): Workflow =>
 	parseYaml(readFileSync(join(ROOT, '.github/workflows', name), 'utf8')) as Workflow;
 
-test.each(['ci.yml', 'publish.yml', 'rollout.yml', 'renovate-self.yml'])(
+test.each(['ci.yml', 'github-release.yml', 'publish.yml', 'rollout.yml', 'renovate-self.yml'])(
 	'%s: права верхнего уровня — только contents: read',
 	(file) => {
 		expect(workflow(file).permissions).toStrictEqual({ contents: 'read' });
@@ -200,6 +200,33 @@ test.each(['ci.yml', 'publish.yml', 'rollout.yml', 'renovate-self.yml'])(
 describe('выпуск через workflow продукта на v1', () => {
 	const publish = workflow('publish.yml');
 	const rollout = workflow('rollout.yml');
+
+	// Отдельный workflow, а не джоб publish.yml: рассылка ждёт успеха publish, и упавший релиз остановил бы её.
+	test('github-release.yml: после publish по тегу и руками, contents: write только джобу, без секретов', () => {
+		// Условие то же, что у рассылки: релиз — только publish по push тега.
+		const released = rollout.jobs.dispatch?.if;
+		expect(released).toContain("github.event.workflow_run.event == 'push'");
+		const tag = '${{ inputs.tag || github.event.workflow_run.head_branch }}';
+		expect(workflow('github-release.yml')).toStrictEqual({
+			name: 'github-release',
+			on: {
+				workflow_run: { workflows: [publish.name], types: ['completed'] },
+				workflow_dispatch: {
+					inputs: { tag: { description: expect.any(String), type: 'string', required: true } },
+				},
+			},
+			permissions: { contents: 'read' },
+			concurrency: { group: `\${{ github.workflow }}-${tag}`, 'cancel-in-progress': false },
+			jobs: {
+				release: {
+					if: released as string,
+					permissions: { contents: 'write' },
+					uses: 'alxwlw/stack/.github/workflows/canon-github-release.yml@v1',
+					with: { tag },
+				},
+			},
+		});
+	});
 
 	test('publish.yml: только версионные теги, публикацию делает canon-publish.yml@v1 после selftest', () => {
 		// По имени publish его ждёт rollout.yml.

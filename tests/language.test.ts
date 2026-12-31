@@ -7,12 +7,13 @@ import { expect, test } from 'bun:test';
 
 import { ownWorkflows } from './testkit-calls.ts';
 
-// Сторож языка репозитория: README.md, документы docs/ и свои workflow написаны по-английски. Находка —
+// Сторож языка репозитория: README.md, SECURITY.md, документы docs/ и свои workflow написаны по-английски. Находка —
 // `файл:строка`, исключений нет. Пакеты канона смотрит packages/canon/src/owner-language.test.ts.
 const read = (file: string): string => readFileSync(join(ROOT, file), 'utf8');
 
 const files = [
 	'README.md',
+	'SECURITY.md',
 	...new Bun.Glob('docs/**/*.md').scanSync({ cwd: ROOT }),
 	...ownWorkflows().keys(),
 ];
@@ -21,8 +22,10 @@ const files = [
 test('сторож видит README, документы и свои workflow', () => {
 	for (const want of [
 		'README.md',
+		'SECURITY.md',
 		'docs/release.md',
 		'.github/workflows/ci.yml',
+		'.github/workflows/github-release.yml',
 		'.github/workflows/publish.yml',
 		'.github/workflows/renovate-self.yml',
 		'.github/workflows/rollout.yml',
@@ -41,6 +44,6 @@ test('сторож находит кириллицу в дописанной с�
 	expect(findings(file, `${text}строка`)).toStrictEqual([`${file}:${last}`]);
 });
 
-test('в README, документах и своих workflow нет кириллицы', () => {
+test('в README, SECURITY, документах и своих workflow нет кириллицы', () => {
 	expect(files.flatMap((file) => findings(file, read(file)))).toStrictEqual([]);
 });

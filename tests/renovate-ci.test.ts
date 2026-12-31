@@ -108,6 +108,7 @@ test('workflow не задают defaults.run.shell: runStep смотрит то
 	const files = readdirSync(dir).filter((f) => /\.ya?ml$/.test(f));
 	expect(files.toSorted()).toStrictEqual([
 		'ci.yml',
+		'github-release.yml',
 		'publish.yml',
 		'renovate-self.yml',
 		'rollout.yml',

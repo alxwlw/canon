@@ -61,7 +61,7 @@ version, so a fix of the engine reaches a consumer through two releases: one of 
 `@alxwlw/canon` is what wires all of it into a repo and keeps it there. It depends on the engine, so a consumer does
 not install it.
 
-To make a canon of your own, read [Your own canon](https://github.com/alxwlw/stack/blob/main/docs/canon-author.md).
+This is the canon of its author; to make a canon of your own with alxwlw/stack, read [Your own canon](https://github.com/alxwlw/stack/blob/main/docs/canon-author.md).
 
 ## Quick start
 
@@ -672,6 +672,8 @@ The documents of the engine and the workflows are in alxwlw/stack and are shown 
 groups](https://github.com/alxwlw/stack/blob/main/docs/rules.md), [workflows and
 actions](https://github.com/alxwlw/stack/blob/main/docs/workflows.md) and [your own
 canon](https://github.com/alxwlw/stack/blob/main/docs/canon-author.md).
+
+How to report a vulnerability, and what a repository trusts when it takes this canon: [SECURITY.md](SECURITY.md).
 
 ## License
 

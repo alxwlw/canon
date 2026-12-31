@@ -1,0 +1,170 @@
+// Что сказано о защите репозитория: правила и настройки в docs/release.md, SECURITY.md и ссылка на него в README.
+// Обязательная проверка, которую не сообщает ни один прогон, оставляет все PR ждать, поэтому список следует за
+// workflow. SECURITY.md называет то, чему верит потребитель: это сверяется с файлами канона.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+import { expect, test } from 'bun:test';
+import { parse as parseYaml } from 'yaml';
+
+import { OWNER_SOURCE } from '../packages/canon/src/testkit-owner.ts';
+import { type Workflow,WORKFLOWS } from './testkit-calls.ts';
+import { describeProduct, readProduct } from './testkit-product.ts';
+import { anchorsOf } from './testkit-stack-links.ts';
+
+const ROOT = join(import.meta.dir, '..');
+const read = (file: string): string => readFileSync(join(ROOT, file), 'utf8');
+
+type Job = { if?: string; uses?: string; name?: string; strategy?: unknown };
+const jobsOf = (file: string): Record<string, Job> =>
+	(parseYaml(read(`.github/workflows/${file}`)) as { jobs: Record<string, Job> }).jobs;
+
+type Ruleset = {
+	rules: { type: string; parameters?: { required_status_checks?: { context: string }[] } }[];
+	conditions: { ref_name: { include: string[] } };
+};
+
+const settings = (): string => {
+	const section = read('docs/release.md').split('\n## Repository settings\n')[1]?.split('\n## ')[0];
+	if (section === undefined) throw new Error('docs/release.md: нет раздела «Repository settings»');
+	return section;
+};
+
+function rulesets(): [Ruleset | undefined, Ruleset | undefined] {
+	const [branch, tags, ...rest] = [...settings().matchAll(/^```json\n([\s\S]*?)^```$/gm)].map(
+		(match) => JSON.parse(match[1] ?? '') as Ruleset,
+	);
+	expect(rest).toStrictEqual([]);
+	return [branch, tags];
+}
+
+test('правило main: PR без одобрений, проверки каждого PR, обхода нет', () => {
+	const ci = parseYaml(read('.github/workflows/ci.yml')) as { on: Record<string, unknown> };
+	// Без фильтров: проверка есть у каждого PR.
+	expect(ci.on['pull_request']).toBeNull();
+	// Условие, матрица или своё имя меняют или убирают context, который сообщает job.
+	const jobs = jobsOf('ci.yml');
+	for (const job of Object.values(jobs)) {
+		expect(Object.keys(job).filter((k) => ['if', 'name', 'strategy'].includes(k))).toStrictEqual(
+			[],
+		);
+	}
+	// `check / build`: job `check` вызывающего и job `build` workflow сайта.
+	const site = jobsOf('site-docs.yml')['check'];
+	expect(site?.uses).toContain('/.github/workflows/docs-check.yml@');
+	expect(site?.if).toBe("github.event_name == 'pull_request'");
+
+	const [branch] = rulesets();
+	const checks = branch?.rules.find((rule) => rule.type === 'required_status_checks');
+	const contexts = checks?.parameters?.required_status_checks ?? [];
+	expect(contexts.map((c) => c.context).toSorted()).toStrictEqual(
+		[...Object.keys(jobs), 'check / build'].toSorted(),
+	);
+	expect(branch).toStrictEqual({
+		name: 'main',
+		target: 'branch',
+		enforcement: 'active',
+		conditions: { ref_name: { include: ['~DEFAULT_BRANCH'], exclude: [] } },
+		rules: [
+			{ type: 'deletion' },
+			{ type: 'non_fast_forward' },
+			{
+				type: 'pull_request',
+				parameters: {
+					required_approving_review_count: 0,
+					dismiss_stale_reviews_on_push: false,
+					require_code_owner_review: false,
+					require_last_push_approval: false,
+					required_review_thread_resolution: false,
+				},
+			},
+			{
+				type: 'required_status_checks',
+				parameters: {
+					strict_required_status_checks_policy: false,
+					required_status_checks: contexts,
+				},
+			},
+		],
+	} as Ruleset);
+});
+
+test('правило тегов версий: ни переноса, ни удаления, v1 остаётся подвижным', () => {
+	const [, tags] = rulesets();
+	expect(tags).toStrictEqual({
+		name: 'version tags',
+		target: 'tag',
+		enforcement: 'active',
+		conditions: { ref_name: { include: ['refs/tags/v*.*.*'], exclude: [] } },
+		rules: [{ type: 'update' }, { type: 'deletion' }],
+	} as Ruleset);
+	const covered = (tag: string): boolean =>
+		(tags?.conditions.ref_name.include ?? []).some((pattern) =>
+			new Bun.Glob(pattern).match(`refs/tags/${tag}`),
+		);
+	expect([covered('v1.30.0'), covered('v1'), covered('v2')]).toStrictEqual([true, false, false]);
+});
+
+test('команды настроек: оба правила, закрытые сообщения, одобрение всех внешних, wiki выключена', () => {
+	const commands = [...settings().matchAll(/^```bash\n([\s\S]*?)^```$/gm)]
+		.flatMap((match) => (match[1] ?? '').replaceAll('\\\n  ', '').split('\n'))
+		.filter((line) => line !== '');
+	expect(commands).toStrictEqual([
+		'gh api -X POST repos/alxwlw/canon/rulesets --input <file of the ruleset main>',
+		'gh api -X POST repos/alxwlw/canon/rulesets --input <file of the ruleset version tags>',
+		'gh api -X PUT repos/alxwlw/canon/actions/permissions/fork-pr-contributor-approval -f approval_policy=all_external_contributors',
+		'gh api -X PUT repos/alxwlw/canon/private-vulnerability-reporting',
+		'gh api -X PATCH repos/alxwlw/canon -F has_wiki=false',
+		'gh api -X PUT repos/alxwlw/canon/rulesets/<id> -f enforcement=disabled',
+		'gh api -X PUT repos/alxwlw/canon/rulesets/<id> -f enforcement=active',
+		'gh api repos/alxwlw/canon/rulesets/<id>',
+	]);
+});
+
+const canonWorkflows = OWNER_SOURCE.entries.filter((e) => e.dest.startsWith(WORKFLOWS));
+
+test('SECURITY.md: закрытый адрес, срок ответа и ссылки о фиксации коммита', () => {
+	const security = read('SECURITY.md');
+	expect(security).toContain('<https://github.com/alxwlw/canon/security/advisories/new>');
+	expect(security).toContain('within 7 days');
+	expect(security).toContain(
+		'](https://github.com/alxwlw/stack/blob/main/docs/canon-author.md#pinning-a-commit-instead-of-v1)',
+	);
+	expect(security).toContain('](README.md#holding-a-difference)');
+	expect(anchorsOf(read('README.md')).has('holding-a-difference')).toBeTrue();
+});
+
+test('SECURITY.md называет каждый вызываемый workflow, каждый секрет и каждый пресет', () => {
+	const security = read('SECURITY.md');
+	const text = canonWorkflows.map((e) => e.content).join('\n');
+	const files = canonWorkflows.map((e) => e.dest.slice(WORKFLOWS.length));
+	const called = [...text.matchAll(/uses: alxwlw\/stack\/\.github\/workflows\/([\w.-]+)@v1/g)];
+	const secrets = [...text.matchAll(/\$\{\{ *secrets\.(\w+)/g)];
+	const seed = OWNER_SOURCE.entries.find((e) => e.dest === 'renovate.json5')?.content ?? '';
+	const presets = [...seed.matchAll(/'github>alxwlw\/canon\/\/renovate\/([\w.-]+)#v1'/g)];
+	expect([files.length, called.length, secrets.length, presets.length]).not.toContain(0);
+	const names = [...files, ...[...called, ...secrets, ...presets].map((match) => match[1] ?? '')];
+	expect(names.filter((name) => !security.includes(`\`${name}\``))).toStrictEqual([]);
+});
+
+// SECURITY.md говорит, что репозиторий без package.json берёт свежий пакет при каждом check.
+describeProduct('репозиторий без package.json берёт свежий пакет канона', () => {
+	test('файл канона не передаёт version, а check.yml продукта берёт latest', () => {
+		const infra = canonWorkflows.find((e) => e.src === 'files/workflow-stack-check-infra.yml');
+		const call = (parseYaml(infra?.content ?? '') as Workflow).jobs?.['check']?.with;
+		expect(call?.['install']).toBeFalse();
+		expect(call).not.toHaveProperty('version');
+		const product = parseYaml(readProduct(`${WORKFLOWS}check.yml`)) as {
+			on: { workflow_call: { inputs: Record<string, { default?: unknown }> } };
+		};
+		expect(product.on.workflow_call.inputs['version']?.default).toBe('latest');
+	});
+});
+
+test('README: это канон автора, свой делается через alxwlw/stack; есть ссылка на SECURITY.md', () => {
+	const readme = read('README.md').replaceAll('\n', ' ');
+	expect(readme).toContain(
+		'This is the canon of its author; to make a canon of your own with alxwlw/stack, read [Your own canon](https://github.com/alxwlw/stack/blob/main/docs/canon-author.md).',
+	);
+	expect(readme.match(/\]\(SECURITY\.md\)/g)).toHaveLength(1);
+});
