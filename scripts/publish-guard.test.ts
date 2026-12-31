@@ -48,7 +48,8 @@ function hashOf(candidate: string): string {
 
 /**
  * The first name of the list in a line, as it is written there. A hash finds whole names only, so every run of words
- * joined by `-` or `.` is tried part by part: `x-one-two` holds `one-two`, while `one-twofold` and `one_two` do not.
+ * joined by `-` or `.` is tried part by part: `x-one-two` holds `one-two`, while `one-twofold` does not, and neither
+ * do the same words joined by an underscore.
  */
 function bannedIn(line: string, banned: ReadonlySet<string>): string | undefined {
 	for (const [run] of line.matchAll(/\w+(?:[-.]\w+)*/g)) {
