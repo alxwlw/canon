@@ -8,7 +8,7 @@ import { expect, test } from 'bun:test';
 import { parse as parseYaml } from 'yaml';
 
 import { OWNER_SOURCE } from '../packages/canon/src/testkit-owner.ts';
-import { type Workflow,WORKFLOWS } from './testkit-calls.ts';
+import { type Workflow, WORKFLOWS } from './testkit-calls.ts';
 import { describeProduct, readProduct } from './testkit-product.ts';
 import { anchorsOf } from './testkit-stack-links.ts';
 
