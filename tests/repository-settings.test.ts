@@ -199,7 +199,10 @@ describeProduct(
 			);
 			expect(moving.toSorted()).toStrictEqual(['check.yml', 'renovate-post-sync.yml', 'sync.yml']);
 			const sentence = /A pin does not reach the setup action:.*?themselves/.exec(prose())?.[0];
-			expect(moving.filter((name) => !sentence?.includes(`\`${name}\``))).toStrictEqual([]);
+			const unnamed = moving.filter(
+				(name) => !sentence?.includes(`\`${name.replace('.yml', '')}\``),
+			);
+			expect(unnamed).toStrictEqual([]);
 		});
 	},
 );
