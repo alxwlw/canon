@@ -324,15 +324,14 @@ What the first `stack sync`, or the first sync-PR, of a repository with its own 
   not extend the canon, typically a gitleaks config that still says `useDefault = true` or a `tsconfig.options.json`
   that spells every option out. `sync` does not fix it: restore the link (for gitleaks, replace `useDefault = true`
   with the `path` the finding names) or hold the file with an exception.
-- When you write `oxlint.config.{ts,mts}`, delete the seeded `.oxlintrc.json`: oxlint refuses both in one directory. An
-  exception on `.oxlintrc.json` then turns into `stale-exception`, so remove it in the same change. For the presets and
+- When you write `oxlint.config.{ts,mts}`, delete the seeded `.oxlintrc.json`: [A seed keeps extending the
+  canon](https://github.com/alxwlw/stack/blob/main/docs/cli.md#a-seed-keeps-extending-the-canon). For the presets and
   layers such a file imports, see [Rule layers](./packages/oxlint-config/README.md#rule-layers).
 
-Before adding `"with": ["guardrails"]`, run the tools by hand ([Running the tools by
-hand](https://github.com/alxwlw/stack/blob/main/docs/rules.md#running-the-tools-by-hand)), fix what they report or hold
-it with the means of the tool itself, and add the keys of [workflow
-hygiene](https://github.com/alxwlw/stack/blob/main/docs/rules.md#workflow-hygiene) to your own workflow files. None of
-the findings can be held by an exception.
+Before adding `"with": ["guardrails"]`, [run the tools by
+hand](https://github.com/alxwlw/stack/blob/main/docs/rules.md#running-the-tools-by-hand) and add the keys of [workflow
+hygiene](https://github.com/alxwlw/stack/blob/main/docs/rules.md#workflow-hygiene):
+[Guardrails](https://github.com/alxwlw/stack/blob/main/docs/rules.md#guardrails).
 
 ### Automerge
 
