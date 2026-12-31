@@ -134,17 +134,35 @@ test('SECURITY.md: закрытый адрес, срок ответа и ссы�
 	expect(anchorsOf(read('README.md')).has('holding-a-difference')).toBeTrue();
 });
 
-test('SECURITY.md называет каждый вызываемый workflow, каждый секрет и каждый пресет', () => {
-	const security = read('SECURITY.md');
-	const text = canonWorkflows.map((e) => e.content).join('\n');
-	const files = canonWorkflows.map((e) => e.dest.slice(WORKFLOWS.length));
-	const called = [...text.matchAll(/uses: alxwlw\/stack\/\.github\/workflows\/([\w.-]+)@v1/g)];
-	const secrets = [...text.matchAll(/\$\{\{ *secrets\.(\w+)/g)];
+// Строка таблицы — та, что ссылается на исходник файла: в ней вызываемый workflow и секреты этого файла.
+test('SECURITY.md: у каждого workflow канона строка с тем, что он зовёт и какие секреты передаёт', () => {
+	const rows = read('SECURITY.md').split('\n');
+	expect(canonWorkflows.length).toBeGreaterThan(0);
+	for (const entry of canonWorkflows) {
+		const [row, ...rest] = rows.filter((line) =>
+			line.includes(`](packages/canon/canon/${entry.src})`),
+		);
+		expect({ src: entry.src, rows: rest.length }).toStrictEqual({ src: entry.src, rows: 0 });
+		const called = [
+			...entry.content.matchAll(/uses: alxwlw\/stack\/(\.github\/workflows\/[\w.-]+)@v1/g),
+		].map((match) => `(https://github.com/alxwlw/stack/blob/main/${match[1]})`);
+		expect(called).toHaveLength(1);
+		const secrets = [...entry.content.matchAll(/\$\{\{ *secrets\.(\w+)/g)].map(
+			(match) => `\`${match[1]}\``,
+		);
+		expect({
+			src: entry.src,
+			missing: [...called, ...secrets].filter((n) => !row?.includes(n)),
+		}).toStrictEqual({ src: entry.src, missing: [] });
+	}
+});
+
+test('SECURITY.md называет каждый пресет, который читает renovate.json5 канона', () => {
 	const seed = OWNER_SOURCE.entries.find((e) => e.dest === 'renovate.json5')?.content ?? '';
 	const presets = [...seed.matchAll(/'github>alxwlw\/canon\/\/renovate\/([\w.-]+)#v1'/g)];
-	expect([files.length, called.length, secrets.length, presets.length]).not.toContain(0);
-	const names = [...files, ...[...called, ...secrets, ...presets].map((match) => match[1] ?? '')];
-	expect(names.filter((name) => !security.includes(`\`${name}\``))).toStrictEqual([]);
+	expect(presets).toHaveLength(2);
+	const security = read('SECURITY.md');
+	expect(presets.filter(([, name]) => !security.includes(`\`${name}\``))).toStrictEqual([]);
 });
 
 // SECURITY.md говорит, что репозиторий без package.json берёт свежий пакет при каждом check.

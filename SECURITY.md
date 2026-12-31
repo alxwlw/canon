@@ -23,14 +23,15 @@ dispatched with, in a job that holds the token of your bot.
 
 **The workflows that `sync` writes.** They call reusable workflows of alxwlw/stack at `@v1`, a tag that moves with the
 releases there. A called workflow runs whatever the tag points to at the time of the run, and it gets the token of the
-run (`contents: read` in these files) and the secrets the file passes:
+run (`contents: read` in these files) and the secrets the file passes. Each name in the first column leads to the source
+of the file that `sync` puts into `.github/workflows`:
 
-| File                     | Calls                    | Secrets it passes                                                              |
-| ------------------------ | ------------------------ | ------------------------------------------------------------------------------ |
-| `stack-check.yml`        | `check.yml`              | `STACK_REGISTRY_TOKEN`; none in the `infra` profile                            |
-| `stack-sync.yml`         | `sync.yml`               | `STACK_BOT_APP_ID`, `STACK_BOT_PRIVATE_KEY`, `STACK_REGISTRY_TOKEN`            |
-| `renovate.yml`           | `renovate.yml`           | `RENOVATE_APP_ID`, `RENOVATE_APP_PRIVATE_KEY`, `STACK_REGISTRY_TOKEN`          |
-| `renovate-post-sync.yml` | `renovate-post-sync.yml` | the same as `renovate.yml`; only with the `renovate-post-sync` group turned on |
+| Workflow                                                                                                                                                  | Calls                                                                                                      | Secrets it passes                                                     |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| [`stack-check`](packages/canon/canon/files/workflow-stack-check.yml), [in the `infra` profile](packages/canon/canon/files/workflow-stack-check-infra.yml) | [`check`](https://github.com/alxwlw/stack/blob/main/.github/workflows/check.yml)                           | `STACK_REGISTRY_TOKEN`; none in the `infra` profile                   |
+| [`stack-sync`](packages/canon/canon/files/workflow-stack-sync.yml)                                                                                        | [`sync`](https://github.com/alxwlw/stack/blob/main/.github/workflows/sync.yml)                             | `STACK_BOT_APP_ID`, `STACK_BOT_PRIVATE_KEY`, `STACK_REGISTRY_TOKEN`   |
+| [`renovate`](packages/canon/canon/files/workflow-renovate.yml)                                                                                            | [`renovate`](https://github.com/alxwlw/stack/blob/main/.github/workflows/renovate.yml)                     | `RENOVATE_APP_ID`, `RENOVATE_APP_PRIVATE_KEY`, `STACK_REGISTRY_TOKEN` |
+| [`renovate-post-sync`](packages/canon/canon/files/workflow-renovate-post-sync.yml), only with the group of that name                                      | [`renovate-post-sync`](https://github.com/alxwlw/stack/blob/main/.github/workflows/renovate-post-sync.yml) | `RENOVATE_APP_ID`, `RENOVATE_APP_PRIVATE_KEY`, `STACK_REGISTRY_TOKEN` |
 
 **The Renovate presets.** The `renovate.json5` that `sync` creates reads `canon.json5` and `automerge.json5` from this
 repository at `#v1`. When that tag moves, what Renovate does in your repository changes without a pull request. The
