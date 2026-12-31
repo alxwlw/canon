@@ -134,28 +134,75 @@ test('SECURITY.md: закрытый адрес, срок ответа и ссы�
 	expect(anchorsOf(read('README.md')).has('holding-a-difference')).toBeTrue();
 });
 
-// Строка таблицы — та, что ссылается на исходник файла: в ней вызываемый workflow и секреты этого файла.
+// Секреты репозитория, которые файл передаёт вызываемому: имя из `${{ secrets.X }}`; `inherit` остаётся как есть.
+function secretsOf(content: string): string[] {
+	const wf = parseYaml(content) as { jobs: Record<string, { secrets?: unknown }> };
+	return Object.values(wf.jobs).flatMap(({ secrets }) => {
+		if (secrets === undefined) return [];
+		if (typeof secrets === 'string') return [secrets];
+		return Object.values(secrets as Record<string, string>).map(
+			(value) => /secrets\.(\w+)/.exec(value)?.[1] ?? value,
+		);
+	});
+}
+
+const INFRA = 'files/workflow-stack-check-infra.yml';
+
+// Строка таблицы — та, что ссылается на исходник файла: в ней вызываемый workflow и секреты этого файла, не больше и
+// не меньше. Два файла stack-check делят строку: секреты в ней — файла профилей с package.json, про infra сказано
+// отдельно.
 test('SECURITY.md: у каждого workflow канона строка с тем, что он зовёт и какие секреты передаёт', () => {
 	const rows = read('SECURITY.md').split('\n');
-	expect(canonWorkflows.length).toBeGreaterThan(0);
+	expect(canonWorkflows.map((e) => e.src)).toContain(INFRA);
 	for (const entry of canonWorkflows) {
-		const [row, ...rest] = rows.filter((line) =>
-			line.includes(`](packages/canon/canon/${entry.src})`),
-		);
-		expect({ src: entry.src, rows: rest.length }).toStrictEqual({ src: entry.src, rows: 0 });
+		const found = rows.filter((line) => line.includes(`](packages/canon/canon/${entry.src})`));
+		expect({ src: entry.src, rows: found.length }).toStrictEqual({ src: entry.src, rows: 1 });
+		const [, , calls = '', passes = ''] = (found[0] ?? '').split('|');
 		const called = [
 			...entry.content.matchAll(/uses: alxwlw\/stack\/(\.github\/workflows\/[\w.-]+)@v1/g),
 		].map((match) => `(https://github.com/alxwlw/stack/blob/main/${match[1]})`);
 		expect(called).toHaveLength(1);
-		const secrets = [...entry.content.matchAll(/\$\{\{ *secrets\.(\w+)/g)].map(
-			(match) => `\`${match[1]}\``,
-		);
-		expect({
-			src: entry.src,
-			missing: [...called, ...secrets].filter((n) => !row?.includes(n)),
-		}).toStrictEqual({ src: entry.src, missing: [] });
+		expect(calls).toContain(called[0] ?? '');
+		if (entry.src === INFRA) {
+			expect(secretsOf(entry.content)).toStrictEqual([]);
+			expect(passes).toContain('none in the `infra` profile');
+		} else {
+			const named = [...passes.matchAll(/`([A-Z_]+)`/g)].map((match) => match[1] ?? '');
+			expect({ src: entry.src, secrets: named.toSorted() }).toStrictEqual({
+				src: entry.src,
+				secrets: secretsOf(entry.content).toSorted(),
+			});
+		}
 	}
 });
+
+const prose = (): string => read('SECURITY.md').replaceAll('\n', ' ');
+
+test('SECURITY.md: репозиторий без package.json берёт при каждом check свежий пакет', () => {
+	expect(prose()).toContain(
+		'A repository without `package.json` (the `infra` profile) runs the newest published `@alxwlw/canon` in each check.',
+	);
+});
+
+// Фиксация коммита вызываемого workflow не держит setup action, который он сам зовёт на v1.
+describeProduct(
+	'SECURITY.md называет каждый вызываемый workflow, который зовёт setup на @v1',
+	() => {
+		test('таких три из вызываемых каноном, и все названы в одной фразе', () => {
+			const called = canonWorkflows.flatMap((e) =>
+				[...e.content.matchAll(/uses: alxwlw\/stack\/\.github\/workflows\/([\w.-]+)@v1/g)].map(
+					(match) => match[1] ?? '',
+				),
+			);
+			const moving = [...new Set(called)].filter((name) =>
+				readProduct(`${WORKFLOWS}${name}`).includes('uses: alxwlw/stack/.github/actions/setup@v1'),
+			);
+			expect(moving.toSorted()).toStrictEqual(['check.yml', 'renovate-post-sync.yml', 'sync.yml']);
+			const sentence = /A pin does not reach the setup action:.*?themselves/.exec(prose())?.[0];
+			expect(moving.filter((name) => !sentence?.includes(`\`${name}\``))).toStrictEqual([]);
+		});
+	},
+);
 
 test('SECURITY.md называет каждый пресет, который читает renovate.json5 канона', () => {
 	const seed = OWNER_SOURCE.entries.find((e) => e.dest === 'renovate.json5')?.content ?? '';

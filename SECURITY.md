@@ -41,7 +41,10 @@ automerge preset lets Renovate merge updates by itself: drop it to merge by hand
 
 The workflow files belong to `sync`, and `check` reports an edited one as drift. To decide yourself when the called code
 changes, replace `@v1` with a commit SHA and hold the file with an exception
-([Holding a difference](README.md#holding-a-difference)): the file then gets no more updates from the canon. What a pin
-of a workflow does not cover is described in
+([Holding a difference](README.md#holding-a-difference)): the file then gets no more updates from the canon.
+
+A pin does not reach the setup action: `check.yml`, `sync.yml` and `renovate-post-sync.yml` of alxwlw/stack call it at
+`@v1` themselves, `sync.yml` in the job that holds the token of your bot, the other two in a job that holds
+`STACK_REGISTRY_TOKEN` when your file passes it. More about pins is in
 [Pinning a commit instead of `@v1`](https://github.com/alxwlw/stack/blob/main/docs/canon-author.md#pinning-a-commit-instead-of-v1).
 The address of the canon preset cannot be pinned: `check` requires it at `#v1`.

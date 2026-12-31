@@ -330,7 +330,7 @@ What the first `stack sync`, or the first sync-PR, of a repository with its own 
 
 Before adding `"with": ["guardrails"]`, [run the tools by
 hand](https://github.com/alxwlw/stack/blob/main/docs/rules.md#running-the-tools-by-hand) and add the keys of [workflow
-hygiene](https://github.com/alxwlw/stack/blob/main/docs/rules.md#workflow-hygiene):
+hygiene](https://github.com/alxwlw/stack/blob/main/docs/rules.md#workflow-hygiene); for the group itself see
 [Guardrails](https://github.com/alxwlw/stack/blob/main/docs/rules.md#guardrails).
 
 ### Automerge
