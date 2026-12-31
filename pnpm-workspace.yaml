@@ -16,5 +16,5 @@ catalogs:
     '@types/node': 26.6.12
 
 minimumReleaseAgeExclude:
-  - '@alxwlw/repo-rules@1.28.4'
-  - '@alxwlw/stack-engine@1.28.4'
+  - '@alxwlw/repo-rules@1.28.5'
+  - '@alxwlw/stack-engine@1.28.5'
