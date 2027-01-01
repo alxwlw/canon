@@ -9,7 +9,7 @@
 		"release:version": "changeset version && stack-engine sync-version && pnpm install --lockfile-only"
 	},
 	"devDependencies": {
-		"@alxwlw/stack-engine": "1.28.4",
+		"@alxwlw/stack-engine": "1.29.0",
 		"@changesets/cli": "3.2.0",
 		"@types/bun": "catalog:dev",
 		"@types/node": "catalog:dev",

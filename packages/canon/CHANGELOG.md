@@ -1,5 +1,11 @@
 # @alxwlw/canon
 
+## 1.30.1
+
+### Patch Changes
+
+- The engine and `@alxwlw/repo-rules` move from 1.28.4 to 1.28.5. `stack sync` and `stack check` behave as before, and a repository has nothing to do. Engine 1.28.5 is about the new name of the canon: the package page of the engine names `@alxwlw/canon`, and the `package` input of the stack check and stack sync workflows of alxwlw/stack at `v1` now defaults to it. The workflow files of the canon pass `package` themselves. A workflow of your own that leaves it out and runs a canon older than 1.30.0 passes `package: '@alxwlw/stack'`.
+
 ## 1.30.0
 
 ### Minor Changes
