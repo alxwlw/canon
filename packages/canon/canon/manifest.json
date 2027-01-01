@@ -69,6 +69,13 @@
 			"appliesTo": ["node", "contracts", "infra"]
 		},
 		{
+			"src": "files/agents.md",
+			"dest": "CLAUDE.md",
+			"strategy": "block",
+			"satisfiedBy": ["AGENTS.md"],
+			"appliesTo": ["node", "contracts"]
+		},
+		{
 			"src": "files/oxfmtrc.jsonc",
 			"dest": ".oxfmtrc.jsonc",
 			"appliesTo": ["node", "contracts"]
