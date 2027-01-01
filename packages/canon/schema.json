@@ -71,7 +71,8 @@
 							"moon-default-branch",
 							"toolchain-pin",
 							"action-input-pin",
-							"canon-not-extended"
+							"canon-not-extended",
+							"canon-block"
 						]
 					},
 					"reason": {
