@@ -103,6 +103,7 @@ test('обход находит вызовы reusable workflow и своего a
 			canon('stack-check', 'check'),
 			canon('stack-check-infra', 'check'),
 			canon('stack-sync', 'sync'),
+			self('github-release', 'canon-github-release'),
 			self('publish', 'canon-publish'),
 			self('renovate-self', 'renovate'),
 			self('rollout', 'canon-rollout'),
@@ -238,15 +239,16 @@ describe('dispatch из alxwlw/stack:packages/engine/src/rollout.ts в рамк�
 });
 
 describe('права вызываемого reusable не шире прав вызывающего', () => {
-	test('вызовов восемь: пять канонных, publish.yml, rollout.yml и renovate-self.yml', () => {
+	test('вызовов девять: пять канонных, github-release.yml, publish.yml, rollout.yml и renovate-self.yml', () => {
 		expect(
 			ceilingCalls.map((c) => `${c.from} → ${c.callee}`).filter((s) => !s.startsWith('canon:')),
 		).toEqual([
+			'.github/workflows/github-release.yml → canon-github-release.yml',
 			'.github/workflows/publish.yml → canon-publish.yml',
 			'.github/workflows/renovate-self.yml → renovate.yml',
 			'.github/workflows/rollout.yml → canon-rollout.yml',
 		]);
-		expect(ceilingCalls).toHaveLength(8);
+		expect(ceilingCalls).toHaveLength(9);
 	});
 });
 

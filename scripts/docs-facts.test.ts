@@ -32,7 +32,7 @@ test('README начинается с имени продукта сайта cano
 	expect(README.split('\n')[0]).toBe('# canon');
 });
 
-// Первый экран обоих репозиториев один: эти строки дословно стоят и в README alxwlw/stack.
+// Эти строки таблицы дословно стоят и в README alxwlw/stack; место таблицы там своё.
 test('сразу под заголовком README таблица двух репозиториев, дословно', () => {
 	const [, blank, ...rest] = README.split('\n');
 	expect(blank).toBe('');

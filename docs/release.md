@@ -106,6 +106,25 @@ with the dist-tag `bootstrap` from their own account and sets up `npm trust gith
    After publishing, the job waits (60 attempts, 10 s apart) until the registry lists every published version and
    serves its tarball, and goes green only then.
 
+## GitHub Release
+
+`github-release.yml` starts, like the rollout, after a `publish` run that a tag push started and that succeeded. It
+calls `canon-github-release.yml@v1` of alxwlw/stack, which writes the GitHub Release of the tag from what
+`packages/*/CHANGELOG.md` say about the version
+([GitHub Release](https://github.com/alxwlw/stack/blob/main/docs/workflows.md#github-release)). Nothing has to be done
+by hand.
+
+To write it again, or to write the release of an earlier tag:
+
+```bash
+gh workflow run github-release.yml -f tag=vX.Y.Z
+```
+
+A second run rewrites the title and the text, so an edit made by hand on GitHub is lost.
+
+It is a workflow of its own, not a job of `publish.yml`: the rollout waits for a successful publish. A failure here
+does not stop the rollout; fix the cause and run the command above.
+
 ## Rollout
 
 `rollout.yml` starts after a `publish` run that a tag push started and that succeeded, or by hand with the name of the
@@ -219,3 +238,94 @@ tag, and follow [The first v1](#the-first-v1) with `v2` in place of `v1`.
   ```bash
   gh workflow run stack-sync.yml -R acme/app -f version=X.Y.Z
   ```
+
+## Repository settings
+
+What protects `main` and the version tags is set in the repository, not in a file of it. This section holds what is set
+and the commands that set it. Every command needs admin rights on the repository.
+
+The ruleset `main`: a change comes through a pull request, which needs no approval; the required checks are `ci` of
+`ci.yml` and `check / build` of `site-docs.yml`, which both run on every pull request; a force push and the deletion of
+the branch are refused. The branch does not have to be up to date with `main` to merge. A test keeps the list equal to
+the jobs of `ci.yml`, so a job that is added, removed or renamed changes this file, and then the ruleset.
+`check / build` is the exception: the job `build` belongs to the workflow of the site, called at `@main`, and a rename
+there leaves the check pending, see [When a required check hangs](#when-a-required-check-hangs).
+
+```json
+{
+	"name": "main",
+	"target": "branch",
+	"enforcement": "active",
+	"conditions": { "ref_name": { "include": ["~DEFAULT_BRANCH"], "exclude": [] } },
+	"rules": [
+		{ "type": "deletion" },
+		{ "type": "non_fast_forward" },
+		{
+			"type": "pull_request",
+			"parameters": {
+				"required_approving_review_count": 0,
+				"dismiss_stale_reviews_on_push": false,
+				"require_code_owner_review": false,
+				"require_last_push_approval": false,
+				"required_review_thread_resolution": false
+			}
+		},
+		{
+			"type": "required_status_checks",
+			"parameters": {
+				"strict_required_status_checks_policy": false,
+				"required_status_checks": [{ "context": "ci" }, { "context": "check / build" }]
+			}
+		}
+	]
+}
+```
+
+The ruleset `version tags`: a tag of a release is neither moved nor deleted. Creating one is free, and `v1` does not
+match the pattern, so [the move of `v1`](#move-the-floating-v1-tag) works as before. A version tag pushed to the wrong
+commit can be neither moved nor deleted: switch this ruleset off, delete the tag and switch it on, with the commands of
+[When a required check hangs](#when-a-required-check-hangs).
+
+```json
+{
+	"name": "version tags",
+	"target": "tag",
+	"enforcement": "active",
+	"conditions": { "ref_name": { "include": ["refs/tags/v*.*.*"], "exclude": [] } },
+	"rules": [{ "type": "update" }, { "type": "deletion" }]
+}
+```
+
+Neither ruleset names anyone who may bypass it: the rules hold for the owner too. Save each block to a file of its own
+and create the rulesets from them:
+
+```bash
+gh api -X POST repos/alxwlw/canon/rulesets --input <file of the ruleset main>
+gh api -X POST repos/alxwlw/canon/rulesets --input <file of the ruleset version tags>
+```
+
+To change a ruleset that exists, take its id from `gh api repos/alxwlw/canon/rulesets` and send the file with
+`gh api -X PUT repos/alxwlw/canon/rulesets/<id> --input <file>`.
+
+The other settings: workflows of a pull request from any outside contributor wait for approval, not only those of a
+first-time one; private vulnerability reporting is on ([SECURITY.md](../SECURITY.md)); the wiki is off.
+
+```bash
+gh api -X PUT repos/alxwlw/canon/actions/permissions/fork-pr-contributor-approval \
+  -f approval_policy=all_external_contributors
+gh api -X PUT repos/alxwlw/canon/private-vulnerability-reporting
+gh api -X PATCH repos/alxwlw/canon -F has_wiki=false
+```
+
+### When a required check hangs
+
+A required check that no run reports stays pending and blocks every merge. Switch the ruleset off, merge the fix and
+switch it on again:
+
+```bash
+gh api -X PUT repos/alxwlw/canon/rulesets/<id> -f enforcement=disabled
+gh api -X PUT repos/alxwlw/canon/rulesets/<id> -f enforcement=active
+gh api repos/alxwlw/canon/rulesets/<id>
+```
+
+The last command shows that the ruleset is `active` and has its rules.
