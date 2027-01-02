@@ -1,6 +1,6 @@
 {
 	"name": "@alxwlw/tsconfig",
-	"version": "1.30.1",
+	"version": "1.31.0",
 	"description": "TypeScript ≥ 7.1 tsconfig presets: base, node, library, react, refs (project references), nest and bun.",
 	"keywords": [
 		"tsconfig",
@@ -26,7 +26,7 @@
 		"provenance": true
 	},
 	"devDependencies": {
-		"@alxwlw/stack-engine": "1.28.5",
+		"@alxwlw/stack-engine": "1.29.0",
 		"@types/bun": "catalog:dev",
 		"@types/node": "catalog:dev",
 		"typescript": "catalog:dev"
